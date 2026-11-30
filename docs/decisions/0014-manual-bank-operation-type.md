@@ -1,0 +1,19 @@
+# ADR 0014 — Conferma manuale del tipo bancario
+
+Data: 30 novembre 2026. **Stato: implementato e verificato a spot su richiesta dell'utente.**
+
+Ambito adottato nel contesto della torta: classificazione del tipo bancario, con scelta esplicita del singolo movimento. Ampliare anche il riconoscimento di causali per carte, giroconti, ricariche, tributi, rate e spese bancarie; nessuna attribuzione automatica di natura economica o esclusione di trasferimenti.
+
+Scelta manuale persistita sul movimento e sempre prioritaria al riconoscimento automatico, anche dopo aggiornamenti del classificatore. Ripristino automatico come azione esplicita e reversibile. Nessuna regola riutilizzabile creata dalla conferma del singolo movimento. Importi, date e provenienze invariati; lista e torta usano lo stesso tipo effettivo.
+
+V4 aggiunge override, versione e autore/data ultima modifica; V1/V2/V3 immutate. API PUT di famiglia con sessione, CSRF, controllo del conto/movimento e versione ottimistica. 204 successo; 400 input invalido, 401 anonimo, 403 CSRF, 404 oggetto fuori perimetro, 409 versione obsoleta. Conti archiviati classificabili. Le cancellazioni esistenti eliminano il dato manuale con il movimento; nessuna modifica automatica del DB locale nelle verifiche.
+
+La colonna movimenti mostra Classifica per gli irrisolti e Modifica tipo per gli altri, con indicazione Automatico/Manuale. La modale presenta contesto del movimento, tipo e conferma esplicita; Ripristina automatico disponibile per le scelte manuali. Dopo il salvataggio si aggiornano torta, filtri e lista, conservando il periodo e il filtro per segno. Aggiorna permette di rileggere i dati, anche dopo conflitti di versione. La conferma non crea associazioni riutilizzabili o regole sullo storico.
+
+Il riconoscimento ora comprende anche pagamenti con carta, giroconti, ricariche, imposte/tributi, rate/finanziamenti e spese bancarie esplicite. Nei casi con una sola causale specifica (es. commissione relativa a POS, rata pagata via SDD) prevale il tipo specifico sul canale; più causali specifiche incompatibili restano irrisolte. Giroconto è un tipo della fonte, senza dedurre che le due controparti siano interne al report o escluderlo dai totali.
+
+**Verifiche eseguite:** compilazione TypeScript/Vite/Java e JAR. Due test PostgreSQL/HTTP mirati su persistenza, override di riconoscimenti già esistenti, aggiornamento torta e filtro, importi/date/descrizioni/originali invariati, reupload esatto, autore, sessione successiva, conto archiviato, ripristino automatico e cancellazione del batch. Dinieghi anonimo/CSRF/altra famiglia/conto errato/movimento inesistente, input invalidi e conflitto di versione verificati. Due unit test del riconoscitore aggiornati. Un solo test browser della vista conto: Classifica → scelta Imposte e tributi → aggiornamento del grafico/lista, persistenza dopo reload, stato Manuale e ripristino; percorso precedente di spicchi, filtri e CSP conservato. Screenshot sintetico esaminato, Java/container temporanei arrestati dal runner. Nessuna suite completa o CI remota eseguita.
+
+Analisi locale dei sei campioni supportati, con soli conteggi e nessuna persistenza: nuovi tipi effettivamente riconosciuti, irrisolti ridotti rispetto alle regole precedenti. Un altro file XLSX non supportato/leggibile resta intatto e conteggiato a parte. Nessun campione reale copiato in fixture o output. V4 applicata soltanto ai database effimeri di verifica; sul DB locale verrà applicata dal normale avvio dell'app aggiornata. Nessun commit/push/merge.
+
+**Limite d'ambito:** tipi bancari della torta; categorie economiche personalizzabili, regole riutilizzabili e classificazione multipla richiedono un seguito dedicato. Le verifiche dell'upgrade da V3 popolato e la CI remota non sono state eseguite in questa attività.

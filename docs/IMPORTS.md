@@ -1,10 +1,44 @@
 # Importazioni, copertura e riconciliazione
 
-Confermati: priorità agli XLSX MPS e Quickard, adapter modulari, parsing deterministico, anteprima, validazione, provenienza, idempotenza, sovrapposizioni, riconciliazione e annullamento. **Campioni locali disponibili in `docs/examples/`, posizione indicata esplicitamente dall'utente ed esclusa interamente da Git:** due XLSX e un QIF. Nessun adapter implementato; prima ispezione delle intestazioni, senza validazione completa dei tracciati o divulgazione dei dati bancari.
+Confermati: adapter modulari, parsing deterministico, anteprima, validazione, provenienza, idempotenza e annullamento. L'utente ha confermato che tutti i campioni sono MPS e ha richiesto una classe importer per ciascun tracciato con interfaccia condivisa. Implementato il primo flusso XLSX/QIF; report, riconciliazione e confronto avanzato delle sovrapposizioni restano futuri.
 
-Intestazioni data osservate: `DATA CONT.` e `DATA VAL.` in un XLSX; `DATA OP.` nell'XLSX denominato Quickard. Nel primo XLSX non sono state rilevate intestazioni di data operazione; ciò non dimostra l'assenza di qualunque informazione equivalente. Il nome del secondo file è un indizio di fonte, non una verifica semantica. L'associazione del primo XLSX a MPS, la semantica precisa delle date Quickard e gli altri dettagli di layout restano da confermare. Il QIF è aggiuntivo e non modifica la priorità XLSX della fase 1; nessun supporto QIF deciso.
+Campioni ampliati dall'utente: quattro XLSX, due QIF e un PDF in `docs/examples/`, tutti ignorati e nessuno tracciato. I sei XLSX/QIF sono stati verificati localmente in sola lettura con gli importer, senza persistenza di dati reali o stampa di descrizioni/importi/identificativi. PDF non implementato: il suo uso come riferimento o formato importabile resta da definire.
+
+## Implementazione attuale
+
+`BankFileImporter` espone descrittore stabile (ID/versione/estensione/date) e analisi delle righe. `ImporterRegistry` registra le implementazioni Spring, rifiuta ID duplicati e seleziona esplicitamente l'importer. Nessuna scelta dal nome del file. Ogni classe possiede mapping e parsing; infrastruttura XLSX comune per lettura e controlli, senza flag che selezionino il formato.
+
+| Classe | Layout osservato e conversione |
+| --- | --- |
+| `MpsAccountXlsxImporter` | B `DATA CONT.`, C `DATA VAL.`, D `CAUSALE`, E `DESCRIZIONE`, G `IMPORTO(€)`; date seriali Excel distinte e importo numerico con segno |
+| `MpsQuickardXlsxImporter` | B `DATA OP.`, C `DESCRIZIONE`, D `CATEGORIA MERCEOLOGICA`, E `IMPORTO(€)`; data testuale gg/MM/aaaa, solo operazione. Categoria merceologica preservata nella fonte, senza classificazione economica automatica |
+| `MpsQifImporter` | `!Type:Bank`, campi D/P/M/T e terminatore `^`; UTF-8, data gg/MM/aaaa, importi italiani con virgola decimale; D conservata come data operazione, nessuna data contabile inventata |
+
+Risultato immutabile: righe valide, informative o errate, localizzatore e posizione sorgente, date separate, descrizione, importo decimale esatto e campi osservati. Nessun `double` per gli importi: il valore numerico OOXML è letto come stringa e convertito in `BigDecimal`, con scala 2 senza arrotondamento e limite NUMERIC(19,2). Righe identiche restano distinte. I riepiloghi finali riconosciuti sono informativi, non movimenti o prove di riconciliazione.
+
+Flusso implementato: upload → anteprima persistita senza movimenti → conferma conto e batch atomica → movimenti paginati. Originale `BYTEA`, righe sorgenti JSONB e movimenti/collegamenti distinti in PostgreSQL, con FK composite della famiglia/conto; nessuna copia derivata per gruppo. Digest SHA-256 univoco per famiglia/conto; lock del conto per upload/conferma/eliminazione, conferma ripetuta senza nuove righe. Errori su una riga bloccano tutto il batch. Classificazioni mancanti non bloccanti, indicate come da classificare.
+
+Sovrapposizioni inclusive fra intervalli osservati di batch confermati rifiutate, senza matching data/descrizione/importo. Anche tracciati diversi sullo stesso conto già importato richiedono futuro confronto e vengono rifiutati. Gli intervalli sono solo protezione conservativa contro duplicazioni: non attestano copertura. Il filtro data non sostituisce una data mancante e segnala i movimenti non rappresentabili. API e dettagli operativi nel [contratto](api/CONTRACT.md).
+
+Limiti implementati: file 5 MiB, 5000 righe/record; ZIP massimo 128 parti, 10 MiB/parte e 20 MiB totali espansi, testi e stili massimo 2 MiB ciascuno, un solo foglio. Espansione limitata prima di POI, contenitore temporaneo in memoria senza compressione per gestire export con componenti molto compressi. Originale invariato; nessun limite globale POI disabilitato. Formule, macro, link, oggetti incorporati e strutture sconosciute rifiutati; errori senza eco dei dati bancari.
+
+La migrazione V3 è nuova e non altera V1/V2. Prove sintetiche, reali in sola lettura e limiti in [verifica importazioni](verification/imports.md). Le proposte dei paragrafi successivi descrivono anche sviluppi futuri: copertura, riconciliazione e risoluzione avanzata non sono implementate per il solo fatto di essere specificate.
 
 ## Prima di implementare un adapter
+
+### Primo flusso UI — proposta del 27 novembre 2026
+
+Flusso definito dopo le prove manuali positive delle anagrafiche e successivamente implementato con il nuovo incarico. Lo stato verificato corrente e descritto sopra.
+
+Proposta per la prima tranche: XLSX MPS, mantenendo la priorità prevista nel backlog. Confermare prima la provenienza dell'XLSX con `DATA CONT.` e `DATA VAL.`: le intestazioni erano state osservate, ma l'associazione a MPS non era stata validata. Nessuna inferenza della banca dal solo nome del file o da due colonne.
+
+1. Nuova sezione **Importazioni** nel menu, con elenco dei caricamenti della famiglia e filtro per conto. Azione **Importa estratto** anche dal singolo conto; la destinazione resta sempre un conto, mai una persona o un gruppo.
+2. Scelta del conto, fonte supportata e file. Il riconoscimento del layout verifica che il file sia supportato; non certifica automaticamente che appartenga al conto selezionato. Dati bancari sempre trattati dall'adapter deterministico.
+3. Anteprima dei dati canonici (date disponibili, descrizione e importo), riepilogo righe valide/informative/errori e motivi localizzabili. Sono campi della UI proposta, non intestazioni bancarie inventate. Errori bloccanti o identità ambigua impediscono la conferma dell'intero batch; mancanza di classificazione non la impedisce.
+4. Conferma esplicita atomica, sicura rispetto a retry e doppio click. File esattamente già confermato per quel conto riconosciuto come già importato; due movimenti identici legittimi non vengono fusi. Sovrapposizioni non risolvibili automaticamente restano da verificare, senza scartare righe in silenzio.
+5. Esito con collegamento all'elenco **Movimenti** filtrato sul conto e sull'importazione. I movimenti validi non classificati rimangono visibili e completabili in seguito. Conservazione protetta dell'originale e provenienza riga–movimento, secondo i requisiti confermati sotto.
+
+L'incarico successivo include anche gli importer Quickard e QIF MPS. Limiti e storage sono ora implementati come descritto sopra; restano futuri report, IA, riconciliazione e confronto fra osservazioni. Le decisioni confermate sotto rimangono vincolanti.
 
 Analizzare i campioni nel percorso locale protetto autorizzato, senza inviarli ai provider IA; preferire percorsi esterni al repository per acquisizioni future. Documentare versione del layout, fogli, intestazioni reali, tipi celle, date contabili/valuta/operazione disponibili e loro significato, segni, separatori numerici, valuta, eventuali identificativi, intervallo dichiarato e tipi di saldo. Verificare esportazioni ripetute e sovrapposte, righe identiche legittime, casi senza movimenti, eventuali storni e formule. Creare fixture sintetiche equivalenti alla struttura osservata e revisionate, senza copiare dati personali.
 
@@ -29,7 +63,7 @@ Date seriali o testuali, sistema date del workbook e importi devono essere inter
 
 **Confermato durante la revisione:** l'applicazione conserva anche gli estratti originali caricati, collegati al relativo batch, con accesso protetto e inclusione nei backup. Restano fuori da Git, log e richieste IA. La conservazione permette controlli sulla fonte e un eventuale riprocessamento con adapter migliorato; non autorizza modifiche automatiche dello storico, che richiedono confronto e conferma. Conservare l'originale non sostituisce righe sorgenti, movimenti canonici e provenienza.
 
-Archiviazione protetta e persistente, senza esposizione via static resources; ogni accesso verifica famiglia e permessi. Modalità fisica di archiviazione ancora da scegliere, senza servizi aggiuntivi obbligatori. La conservazione riguarda le importazioni presenti: eliminare un'importazione elimina anche l'originale dall'archivio applicativo. Per anteprime non confermate e caricamenti falliti definire una semplice pulizia dei temporanei nell'implementazione. Nessuna scadenza automatica degli originali delle importazioni presenti è stata decisa. Backup manuali gestiti dall'utente, senza pianificazione o rotazione automatica; il ripristino di una copia precedente riflette i dati che essa contiene, senza sincronizzazione retroattiva delle cancellazioni.
+Archiviazione protetta e persistente, senza esposizione via static resources; ogni accesso verifica famiglia e permessi. Archiviazione implementata in BYTEA PostgreSQL, nella stessa transazione di batch e righe sorgenti, senza servizi aggiuntivi. La conservazione riguarda le importazioni presenti: eliminare un'importazione elimina anche l'originale dall'archivio applicativo. Le anteprime sono eliminabili esplicitamente; file illeggibili o oltre i limiti vengono rifiutati prima della persistenza. I temporanei multipart sono gestiti dal framework per la richiesta. Nessuna scadenza automatica degli originali delle importazioni presenti è stata decisa. Backup manuali gestiti dall'utente, senza pianificazione o rotazione automatica; il ripristino di una copia precedente riflette i dati che essa contiene, senza sincronizzazione retroattiva delle cancellazioni.
 
 ## Idempotenza e identità
 
@@ -74,3 +108,9 @@ I movimenti sostenuti anche da altre importazioni restano, con i loro dati e la 
 ## Scenari minimi di prova
 
 File ripetuto; doppia conferma concorrente; due righe identiche legittime; sovrapposizioni parziali e totali; ordine cambiato; ID mancanti/non univoci; layout sconosciuto; date/importi ambigui; file ostile; Quickard con mese precedente; periodo senza righe; saldo disponibile distinto; scarto e confini giornalieri; rollback a metà conferma; annullamento con provenienza condivisa; lato trasferimento perso; report ricalcolati. Le fixture bancarie dipendono da tracciati osservati, non da intestazioni ipotizzate.
+
+### Frontend implementato e verificato
+
+La UI usa Material UI per scelta conto/tracciato, caricamento file, checkbox di conferma, avanzamento, errori e tabelle. Lo stepper distingue Carica estratto, Controlla anteprima e Conferma movimenti. Il pulsante Scegli file apre il selettore nativo e mostra il nome come testo; nessuna deduzione del conto dal file. ECharts riassume esclusivamente i conteggi di righe valide/informative/errate.
+
+Zustand persist conserva sezione, conto e filtri data per utente/famiglia; nessun originale, riga sorgente, movimento o flag di conferma nel browser storage. Conti ripristinati riconvalidati sulle API correnti. Sono verificati 15 test frontend e 6 test browser sul JAR con PostgreSQL effimero, compresa importazione QIF sintetica completa, reload, isolamento preferenze, viewport mobile e CSP. Vedi [specifica UI](UI.md) e [decisione frontend](decisions/0007-frontend-libraries.md).

@@ -3,6 +3,7 @@ import { createWriteStream, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
+import { createServer } from 'node:net';
 
 // Uses only the dedicated Musina configuration. Credentials never enter command arguments or reports.
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -36,7 +37,7 @@ if (!existing) {
 const java = environment.JAVA_HOME ? join(environment.JAVA_HOME, 'bin', process.platform === 'win32' ? 'java.exe' : 'java') : 'java';
 const log = existing ? null : createWriteStream(join(root, 'backend/build/smoke-application.log'), { flags: 'w' });
 const app = existing ? null : spawn(java, ['-jar', jar], {
-  cwd: root, env: { ...environment, MUSINA_PORT: port, MUSINA_BIND_ADDRESS: '127.0.0.1' },
+  cwd: root, env: { ...environment, MUSINA_PORT: port, MUSINA_BIND_ADDRESS: '127.0.0.1', MUSINA_OPEN_BROWSER: 'false' },
   stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true,
 });
 if (app && log) {
@@ -61,7 +62,9 @@ async function runBrowser() {
   console.log(existing ? 'Server esistenti raggiungibili; avvio smoke browser.' : 'Pacchetto completo avviato; UI inclusa e API anonima protetta. Avvio smoke browser.');
   const cli = join(root, 'frontend/node_modules/@playwright/test/cli.js');
   const result = await new Promise((resolve, reject) => {
-    const test = spawn(process.execPath, [cli, 'test'], {
+    const spec = process.env.MUSINA_E2E_SPEC;
+    if (spec && !/^[a-z][a-z0-9-]*\.spec\.ts$/.test(spec)) { reject(new Error('Selezione test browser non valida')); return; }
+    const test = spawn(process.execPath, [cli, 'test', ...(spec ? [spec] : [])], {
       cwd: join(root, 'frontend'), windowsHide: true, stdio: 'inherit',
       env: { ...environment, MUSINA_E2E_URL: baseURL, MUSINA_E2E_USERNAME: username, MUSINA_E2E_PASSWORD: password },
     });
@@ -75,9 +78,19 @@ try {
   await runBrowser();
   console.log('Smoke completato: login, verifica collegamento, sessione, rotta SPA, errori API e logout.');
 } finally {
-  if (app) {
-    const exited = new Promise(resolve => app.once('exit', resolve));
-    if (app.exitCode === null) { app.kill(); await Promise.race([exited, delay(5000)]); }
-  }
-  log?.end();
+  try {
+    if (app) {
+      if (app.exitCode === null && app.signalCode === null) {
+        const exited = new Promise(resolve => app.once('exit', resolve));
+        app.kill(); await Promise.race([exited, delay(5000)]);
+      }
+      if (app.exitCode === null && app.signalCode === null) throw new Error('Processo Java smoke non arrestato entro il tempo previsto');
+      await new Promise((resolve, reject) => {
+        const probe = createServer();
+        probe.once('error', () => reject(new Error('Porta smoke ancora occupata dopo lo stop')));
+        probe.listen(Number(port), '127.0.0.1', () => probe.close(resolve));
+      });
+      console.log('Processo Java fermato; porta smoke liberata.');
+    }
+  } finally { log?.end(); }
 }

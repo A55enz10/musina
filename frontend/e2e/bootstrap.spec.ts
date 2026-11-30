@@ -9,11 +9,11 @@ test('login, collegamento reale, logout e rotta SPA dal pacchetto completo', asy
   await page.getByLabel('Nome utente').fill(username);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Accedi', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Collegamento al backend verificato');
+  await expect(page.getByRole('banner').getByRole('status')).toHaveText('Collegamento al backend verificato');
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.getByRole('button', { name: 'Verifica collegamento' }).click();
-  await expect(page.getByRole('status')).toHaveText('Collegamento al backend verificato');
+  await expect(page.getByRole('banner').getByRole('status')).toHaveText('Collegamento al backend verificato');
   const cookies = await context.cookies();
   expect(cookies.find(cookie => cookie.name === 'JSESSIONID')?.httpOnly).toBe(true);
   const missing = await page.request.get('/api/not-an-endpoint');

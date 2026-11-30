@@ -1,0 +1,13 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Musina Avvio Completo" type="JarApplication">
+    <option name="JAR_PATH" value="$PROJECT_DIR$/backend/build/libs/musina.jar" />
+    <option name="WORKING_DIRECTORY" value="C:\Workspace\musina" />
+    <option name="ALTERNATIVE_JRE_PATH" />
+    <envs>
+      <env name="MUSINA_OPEN_BROWSER" value="true" />
+    </envs>
+    <method v="2">
+      <option name="RunConfigurationTask" enabled="true" run_configuration_name="Musina Preparazione Completa" run_configuration_type="GradleRunConfiguration" />
+    </method>
+  </configuration>
+</component>

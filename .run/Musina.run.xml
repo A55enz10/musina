@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Musina" type="CompoundRunConfigurationType">
+    <toRun name="Musina Backend" type="GradleRunConfiguration" />
+    <toRun name="Musina Frontend" type="js.build_tools.npm" />
+    <method v="2">
+      <option name="RunConfigurationTask" enabled="true" run_configuration_name="Musina Preparazione" run_configuration_type="GradleRunConfiguration" />
+    </method>
+  </configuration>
+</component>

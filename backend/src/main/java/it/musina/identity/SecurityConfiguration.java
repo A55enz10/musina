@@ -43,8 +43,8 @@ class SecurityConfiguration {
         var provider = new DaoAuthenticationProvider(users);
         provider.setPasswordEncoder(passwords);
         http.authenticationProvider(provider)
-                .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(
-                        "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'")))
+                .headers(headers -> headers.addHeaderWriter((request, response) -> response.setHeader(
+                        "Content-Security-Policy", it.musina.web.CspPolicy.header(request.getAttribute(it.musina.web.CspPolicy.NONCE_ATTRIBUTE)))))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/csrf").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")

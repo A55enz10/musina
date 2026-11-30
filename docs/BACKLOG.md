@@ -1,14 +1,84 @@
 # Backlog per incrementi utilizzabili
 
-Stato al 27 novembre 2026: incremento 1 completato e verificato su Windows sul branch `chore/bootstrap`. Incrementi 2–8 progettati, non implementati. Campioni locali preservati e non usati dal bootstrap. Commit, integrazione su master e push del solo master autorizzati dall'utente; nessun incremento successivo autorizzato.
+## Ricerca tramite parole scelte dall'utente — 30 novembre 2026
 
-Ogni incremento richiede branch dedicato, ambito circoscritto e aggiornamento di questo documento e di [STATUS.md](STATUS.md). «Completato» significa criteri soddisfatti e prove eseguite con esito registrato; mantenere separati progettazione, implementazione e verifica. Per tutte le nuove API: casi autenticato, non autenticato, permesso insufficiente e risorsa di altra famiglia. Le prove bancarie usano fixture sintetiche conformi a layout realmente osservati.
+**Completato:** Parole chiave facoltative, conteggio dinamico e stesso criterio per il salvataggio multiplo; Salva singolo senza effetto sulle altre voci. V11 conserva le regole per famiglia; riconoscimento futuro con priorità alla maggiore specificità e nessuna scelta arbitraria in caso di conflitto. Politica causali/POS/bonifici e manuali protetti. **Verificato:** quattro test mirati unitari/PostgreSQL/HTTP e un browser, compilazione/JAR, screenshot sintetico, CSP e 320 px. DB locale invariato; nessuna suite completa. **Prossimo passo:** riavvio per V11 e prova utente. Gestione dedicata delle regole resta successiva. [Decisione](decisions/0021-manual-keywords.md).
+
+## Salvataggi espliciti e menu allineato — 30 novembre 2026
+
+**Completato:** nome esercente isolato dai metadati variabili; vecchie regole riutilizzabili. Salva singolo senza apprendimento e comando esplicito per tutte le occorrenze simili con conteggio e controllo concorrenza; ambiti anteprima/conto distinti e altre scelte manuali preservate. Sottovoci a sinistra e modale mobile corretta. **Verificato:** cinque test mirati unitari/PostgreSQL/HTTP e un percorso browser ripetuto per correggere overflow/asserzione CSS, poi passato; build/JAR e screenshot sintetici. DB locale letto solo con diagnostica protetta, nessuna modifica o migrazione. **Prossimo passo:** riavvio e ricalcolo dell'anteprima. Nessuna suite completa o commit. [Decisione](decisions/0020-explicit-similar-occurrences.md).
+
+## Causali automatiche, affinamento POS e bonifici — 30 novembre 2026
+
+**Completato:** eliminate le richieste obbligatorie per giroconti, stipendi e altri movimenti già descritti dalla causale. Conferma richiede la scelta soltanto per POS/carte e bonifici ordinari non risolti; causale o Altre operazioni per gli altri. Lista/tabella/torta condividono la categoria effettiva e i filtri coerenti; manuali prioritari, nessuna migrazione o riscrittura contabile. **Verificato:** tre test mirati unitari/PostgreSQL/HTTP e un browser con tutti i casi principali, similitudine e filtri base; build/JAR e screenshot sintetico. Suite complete non ripetute, DB locale invariato. **Prossimo passo:** riavvio e ricalcolo anteprima esistente. [Decisione](decisions/0019-bank-cause-and-refinement.md).
+
+## Similitudine e rimozione sottocategorie — 30 novembre 2026
+
+**Completato:** confronto approssimato conservativo degli esercenti e ricalcolo dell'anteprima anche dopo apprendimento, senza sovrascrivere scelte manuali o storico confermato. UI con sole categorie principali; V10 riporta movimenti, bozze e regole al genitore prima di rimuovere i sottolivelli. Dizionario sempre modificabile. **Verificato:** cinque test mirati unitari/PostgreSQL/HTTP/migrazione e un browser su refusi, varianti, apprendimento e dizionario piatto; build/JAR e screenshot sintetico. Nessuna suite completa o operazione sul DB locale. **Prossimo passo:** riavvio per V10 e Ricalcola riconoscimento. Archivio universale esercenti e gestione dedicata delle regole restano successivi. [Decisione](decisions/0018-similarity-flat-categories.md).
+
+## Categoria unica e riconoscimento esercente — 30 novembre 2026
+
+**Completato:** rimosso il secondo selettore del tipo bancario; categoria unica per lista/torta e tutti i movimenti. Tentativo automatico locale all'upload, richieste per ogni riga irrisolta prima della conferma UI, scelte persistenti in anteprima e associazioni ricordate per esercente. V8/V9 senza modificare migrazioni applicate. **Verificato a spot:** quattro test PostgreSQL/HTTP, test di risoluzione ripetuto per V9 e un browser con apprendimento/import successivo, build/JAR e screenshot sintetico; suite complete non eseguite. **Eseguito su ordine separato:** eliminati movimenti/importazioni del solo conto con storico, verificati zero residui e conto conservato. **Prossimo passo:** riavvio e reimportazione. Restano futuri archivio esercenti più ampio e gestione dedicata delle regole; nessun servizio esterno o IA in questo incremento. [Decisione](decisions/0017-unified-category-merchant-resolution.md).
+
+## Avvio bloccato dal checksum V6 — 30 novembre 2026
+
+**Corretto:** V6 ripristinata al checksum originale `977580091`; nuove modifiche esclusivamente in V7, senza repair/reset o interventi sul DB locale. **Verificato:** due test mirati di migrazione da V6 già applicata con assegnazione persistita e da V1, validazione Flyway, seconda migrazione senza operazioni, compilazione/JAR. **Prossimo passo:** riavvio IntelliJ per validare V6 e applicare V7 nel DB utente. Suite complete non ripetute; nessun commit.
+
+## Dizionario merceologico e wordmark GOLD — 30 novembre 2026
+
+**Completato:** catalogo utente di 15 macro e 54 sottocategorie a DB, API e UI Gestisci categorie per aggiunta/rimozione. Voce inutilizzata cancellata; voce assegnata disabilitata conservando storico e filtri, con gestione dei figli. V6 conserva categorie e assegnazioni esistenti, prepara anche le nuove famiglie. Scelta gerarchica nella modale POS. Wordmark GOLD condiviso per login/header. **Verificato a spot:** quattro test PostgreSQL/HTTP/migrazione e un browser, TypeScript/Java/JAR, hash asset e screenshot sintetico; DB temporanei rimossi, DB locale invariato. **Prossimo passo:** riavvio per V6 e revisione utente. Suite complete non ripetute, nessun commit. [Catalogo e decisione](decisions/0016-merchant-category-dictionary.md).
+
+## Categorie merceologiche POS/carte — 30 novembre 2026
+
+**Completato:** categorie personalizzate della famiglia, creazione e assegnazione/rimozione singola confermata, versione e autore; riferimento Quickard conservato. Torta per categorie POS o carta, Da categorizzare e filtro interattivo della lista con periodo condiviso. V5, API protette e JAR aggiornato. **Verificato a spot:** due test PostgreSQL/HTTP, un parser e un browser della vista conto, su soli dati sintetici; compilazione riuscita, DB locale invariato, nessuna suite completa. **Prossimo passo:** riavvio normale per V5 e revisione utente. Restano successive regole riutilizzabili, tassonomie/decodifiche bancarie documentate, natura economica e split; nessuna classificazione automatica merceologica dedotta dal nome esercente. [Decisione](decisions/0015-pos-merchant-categories.md).
+
+## Scelta manuale e riconoscimento dei tipi — 30 novembre 2026
+
+**Completato nell'ambito dei tipi bancari della torta:** classificazione singola confermata, persistente e protetta da versione; precedenza manuale, ripristino automatico, grafico e filtro coerenti. Riconoscimento ampliato alle causali per carte/giroconti/ricariche/tributi/rate. V4 con metadati, nessuna modifica a importi/date o regola creata implicitamente. **Verifiche mirate:** due test PostgreSQL/HTTP, due unit test e un solo browser con persistenza/ripristino, più analisi locale dei campioni con soli conteggi. Compilazione e JAR aggiornati; DB locale non utilizzato. **Prossimo passo:** riavvio normale per V4 e prova utente. Categorie economiche personalizzabili e regole riutilizzabili restano successive. [Decisione](decisions/0014-manual-bank-operation-type.md).
+
+## Torta grande e filtro interattivo — 30 novembre 2026
+
+**Completato su richiesta:** spicchi/legenda filtrano i movimenti del tipo selezionato, con stesso periodo/data e direzione Uscite; filtro applicato prima della paginazione, reset esplicito. Tipi stabili condivisi fra API e grafico. Torta 460/340 px, barra compatta, nessun Chiudi riepilogo o pannello Nuovo conto nella visualizzazione. Totali firmati e colorati. **Verificato a spot:** un test PostgreSQL/HTTP e un solo browser della vista conto, screenshot sintetici, compilazione e JAR. Nessuna suite completa, migrazione o modifica al DB locale; controlli finali minori solo ricompilati. Prossimo passo: prova visiva utente. [Decisione e limiti](decisions/0013-pie-drilldown.md).
+
+Rifinitura del 30 novembre 2026: eliminato il comando Chiudi riepilogo, ritenuto superfluo dall'utente. Nessun test automatico ripetuto; nessuna modifica al DB o operazione Git mutante.
+
+Navigazione mensile predefinita — 30 novembre 2026: implementata barra trasversale con nome e frecce/mese sopra grafico e lista. Pulsante Intervallo personalizzato per Dal/Al, ritorno tramite Navigazione mensile. Card grafico avviata dalle tre sottocard Entrate/Uscite/Variazione di cassa. Verificata compilazione TypeScript/Vite e packaging JAR; test automatici/browser non ripetuti. Prossimo passo: riscontro visivo utente; nessun accesso al DB locale o operazione Git mutante.
+
+Correzione tipi bancari — 30 novembre 2026: riconoscimento ampliato per abbreviazioni POS, bonifici e prefissi SDD ripetuti. Due test mirati passati e JAR aggiornato; analisi in sola lettura di sei campioni supportati con soli conteggi, nessun valore/descrizione bancaria nei risultati. POS e SEPA ora riconosciuti sui campioni oltre a prelievi e commissioni. Un altro XLSX non supportato/leggibile preservato e segnalato; modalità ordinaria di verifica resta rigorosa. Prossimo passo: prova utente dopo riavvio, senza reimportare lo storico. Nessuna suite completa o browser ripetuti, DB locale non modificato, nessun commit/push/merge.
+
+## Torta per tipi bancari e periodo condiviso — 30 novembre 2026
+
+**Implementato su richiesta:** POS/SEPA/prelievi/bonifici/commissioni riconosciuti in sola lettura, resto Da classificare; colori e legenda coerenti, totali invariati. Selezione date trasversale a grafico e movimenti, con periodo e tipo condivisi anche al cambio mese; titolo Conti e descrizione rimossi dalla vista. Nessuna categoria economica o regola persistita. **Verifiche mirate:** due unit test sul riconoscimento, un test PostgreSQL/HTTP su gruppi/somme/date condivise e un solo test frontend su barra comune, filtri e conservazione del segno, più compilazione e JAR. Nessuna suite completa o browser rieseguiti. **Prossimo passo:** revisione visiva utente; nessuna migrazione, scrittura nel DB locale o pubblicazione. [Decisione](decisions/0012-bank-operation-summary.md).
+
+Rifinitura workarea richiesta il 30 novembre 2026: implementata larghezza piena senza cap a 1160 px, margini desktop di 32 px e colonne conto/movimenti proporzionali (1,6:1). Controllo del diff, nessuna nuova build o suite automatica per questa piccola modifica CSS. Prossimo passo: riscontro visivo nell'app aggiornata; nessuna modifica al DB o operazione Git mutante.
+
+## Colonna movimenti del conto — 30 novembre 2026
+
+**Completato e verificato:** colonna a destra del riepilogo conto con tutto lo storico, scorrimento indipendente, caricamento progressivo e filtro Tutti/Entrate/Uscite (default Tutti). Data e tipo, importo esatto firmato con valuta, causale sorgente o Non disponibile e descrizione. Nessun filtro implicito sul mese del grafico; pagina e segno filtrati dal backend, nessuna elaborazione contabile con Number. Adattamento sotto il contenuto principale sui viewport ridotti. Nuova API read-only di famiglia, nessuna migrazione o scrittura nel DB locale. Build/JAR, 47 backend, 26 frontend e 8 browser passati con database temporaneo; flusso con 60 righe, filtri, date, CSP e screenshot sintetici verificati. [Decisione e limiti](decisions/0011-account-activity.md). **Prossimo passo:** revisione utente nel pacchetto riavviato; nessun commit/push/merge. Per richiesta esplicita successiva, eseguire le prossime suite automatiche a spot o per modifiche significative, senza ripeterle sistematicamente a ogni intervento minimo.
+
+## Menu anagrafiche e cancellazione — 30 novembre 2026
+
+**Completato e verificato su incarico esplicito:** dropdown per Conti/Persone/Gruppi, selezione, Aggiungi nuovo... e cestino con modale. Eliminazione fisica transazionale e protetta: conto e storico completi; gruppo senza cancellare conti/persone; persona solo dopo eliminazione dei conti di cui è titolare, inclusi archiviati/cointestati. Aggiornati contratto, dominio e [ADR 0010](decisions/0010-directory-deletion.md). Verificati 44 test backend, 22 frontend e 7 browser sul JAR con PostgreSQL effimero; rollback, isolamento famiglia/CSRF, originali eliminati, dati estranei conservati, blocco titolari, annullamento, focus e mobile. Screenshot sintetici esaminati. Nessun cambiamento a migrazioni/DB locale, nessun commit/push/merge. **Prossimo passo:** prova utente riavviando Musina Avvio Completo. [Evidenze e limiti](verification/directory-deletion.md).
+
+## Marchio fornito — 30 novembre 2026
+
+**Completato e verificato:** logo e wordmark SVG di `resources/` integrati nell'interfaccia; logo anche nel menu laterale e nella favicon. Originali preservati, copie pubbliche e compilate identiche. TypeScript, 18 test frontend, build Vite e 2 test browser con API simulate superati, screenshot desktop/mobile esaminati. Nessun accesso al DB o commit/push/merge. **Prossimo passo:** riscontro visivo nell'app; JAR da ricompilare e riavviare nel flusso Musina Avvio Completo. [Dettagli](UI.md#palette-colori).
+
+## Palette richiesta — 30 novembre 2026
+
+**Completato e verificato:** applicati i cinque colori forniti dall'utente a CSS, tema Material UI e grafici, con superfici derivate dal verde secondario, accento nella navigazione e testo scuro sui colori chiari. TypeScript, 18 test frontend, build Vite e 2 test Playwright layout con API simulate superati; screenshot desktop/mobile esaminati e contrasti testuali principali almeno 4,67:1. Nessun intervento su DB/backend, nessun commit/push/merge. **Prossimo passo:** riscontro visivo nell'app; ricompilazione e riavvio necessari nel flusso JAR. [Dettagli](UI.md#palette-colori).
+
+Stato al 27 novembre 2026: bootstrap accettato al commit `4acc94d`, verificato su Windows e CI Linux. Nuovo incarico esplicito persone/conti/gruppi implementato e verificato localmente su `dev`, anticipando le sole anagrafiche degli incrementi 2 e 4. Il resto degli incrementi 2–8 rimane progettato. Campioni locali preservati e non usati. Le precedenti autorizzazioni Git riguardavano il bootstrap; nessun nuovo commit, push o merge autorizzato per le anagrafiche.
+
+Per ordine dell'utente lo sviluppo prosegue su `dev`, ribasato su master (`4acc94d`), versione di bootstrap accettata e verificata anche in CI Linux. Modifiche locali preservate; nessun nuovo commit o push nel riallineamento. Ogni incremento richiede ambito circoscritto e aggiornamento di questo documento e di [STATUS.md](STATUS.md). «Completato» significa criteri soddisfatti e prove eseguite con esito registrato; mantenere separati progettazione, implementazione e verifica. Per tutte le nuove API: casi autenticato, non autenticato, permesso insufficiente e risorsa di altra famiglia. Le prove bancarie usano fixture sintetiche conformi a layout realmente osservati.
 
 ## 1. Bootstrap eseguibile
 
-**Correzione CI:** prima esecuzione remota fallita durante il setup Corretto. Selettore corretto a `25`; cleanup protetto quando `.env` non esiste. Prima correzione pubblicata (`9904a6e`): setup Java e cleanup superati in remoto. Corretto anche il download del checksum Gradle seguendo il reindirizzamento HTTP; accettazione subordinata alla nuova pipeline completa verde.
+**Run/Stop Java richiesti dall'utente:** Musina Avvio Completo convertito da run Gradle a JAR Application, con preparazione Gradle finita prima del lancio e browser su evento di applicazione pronta. Stop agisce sul Java, DB e dati conservati; CLI start e compound di sviluppo rimangono disponibili. Verificati build (39 backend, 18 frontend), 6 browser su JAR/DB effimero e porta liberata dopo stop, XML e dipendenze di prepareRun. Click e browser visivo nell'IDE non automatizzati. **Prossimo passo:** fermare l'eventuale vecchia esecuzione Gradle e provare Run/Stop/Debug della configurazione JAR. Nessuna modifica al DB locale o pubblicazione. [Dettagli](verification/start.md).
 
-**Stato:** completato e verificato su Windows: 8 test backend, 4 frontend, smoke browser del JAR e del proxy di sviluppo, build da copia pulita dei sorgenti con dipendenze bloccate. **Dipendenze:** autorizzazione ricevuta; JDK 25, Node e Docker disponibili, versioni verificate su registri ufficiali e nella build; nessun campione bancario necessario. [Evidenze e limiti](verification/bootstrap.md): CI remota/Linux e click IntelliJ non verificati, configurazioni condivise presenti e task corrispondenti provati da CLI.
+**Rifiniture su `dev`:** configurazione composta IntelliJ **Musina** con preparazione PostgreSQL/dipendenze prima dell'avvio; DevTools 4.2.0 solo in sviluppo, riavvio dopo aggiornamento delle classi compilate. Build locale ripetuta: 8 test backend e 4 frontend passati; riavvio DevTools osservato e assenza nel JAR verificata. XML e riferimenti delle configurazioni validati; click e auto-build IntelliJ da verificare. Correzioni CI pubblicate su master: selettore Corretto `25`, cleanup senza `.env` e download checksum con redirect. CI remota **verificata con esito positivo** su master, commit `4acc94d`: [esecuzione 45992322463](https://github.com/A55enz10/musina/actions/runs/45992322463). Superati setup Java/Node, integrita del Wrapper, build e test su Ubuntu 24.04, PostgreSQL isolato, smoke browser del JAR e cleanup. Accettazione: avvio unico nell'IDE, riavvio backend dopo compilazione, pipeline completa verde; non considerare superata la CI prima dell'esito remoto.
+
+**Stato:** completato e verificato su Windows: 8 test backend, 4 frontend, smoke browser del JAR e del proxy di sviluppo, build da copia pulita dei sorgenti con dipendenze bloccate. **Dipendenze:** autorizzazione ricevuta; JDK 25, Node e Docker disponibili, versioni verificate su registri ufficiali e nella build; nessun campione bancario necessario. [Evidenze e limiti](verification/bootstrap.md): CI remota/Linux verificata sul commit `4acc94d`; click IntelliJ non verificato, configurazioni condivise presenti e task corrispondenti provati da CLI.
 
 **Risultato:** un utente accede e vede una pagina italiana che verifica il collegamento al backend; sviluppo e build riproducibili. Incarico operativo in [BOOTSTRAP_TASK.md](BOOTSTRAP_TASK.md).
 
@@ -23,7 +93,49 @@ Ogni incremento richiede branch dedicato, ambito circoscritto e aggiornamento di
 
 **Prove:** integrazione PostgreSQL reale e Flyway su DB vuoto e al riavvio; login/logout e autorizzazioni/CSRF, accesso del membro alle funzioni condivise implementate e diniego della gestione accessi ai non amministratori; frontend con backend disponibile/indisponibile; smoke browser del flusso autenticato; build e smoke del pacchetto completo, inclusi errori `/api` e rotta SPA. Nessuna prova può essere dichiarata eseguita solo perché è stata scritta in CI.
 
+## Anagrafiche persone, conti e gruppi — incarico anticipato
+
+### Avvio unico Gradle/IntelliJ — rifinitura richiesta
+
+Implementati `gradlew.bat start` e **Musina Avvio Completo**: setup locale conservativo, Docker pronto, PostgreSQL avviato o riusato con attesa healthcheck, compilazione incrementale backend/frontend, avvio JAR e apertura automatica URL dopo risposta del server. Provato l'avvio reale su 8080 con DB già esistente e Docker disponibile; verificati task e configurazioni XML. Apertura GUI richiesta dall'utente; click IntelliJ e avvio del motore Docker da spento non verificati in questa prova. Server della prova successivamente arrestato su richiesta per liberare la 8080; PostgreSQL preservato. Nessun reset del database, commit o push. [Verifica e limiti](verification/start.md).
+
+Preparata prova da tutto spento: PostgreSQL, Docker Desktop e daemon Gradle del progetto arrestati; porte 8080/5173/15432 chiuse, volume preservato. In attesa della prova utente con Musina Avvio Completo.
+
+### Anagrafiche
+
+**Struttura UI richiesta e implementata:** header con soggetto autenticato, famiglia e ruolo; navigazione laterale Conti/Persone/Gruppi; area centrale per contenuti e editor. Mobile con menu a cassetto, focus controllato ed Escape. Verificati 8 test frontend e 2 test Playwright del layout (API simulate), viewport desktop/mobile, TypeScript, build e JAR aggiornato. DB e API invariati. [Specifica UI](UI.md). Prossimo passo: revisione visiva dell'utente mediante riavvio di Musina Avvio Completo; nessuna pubblicazione autorizzata.
+
+**Autorizzato esplicitamente il 27 novembre 2026**, oltre il bootstrap, con sviluppo su `dev` e senza commit/push/merge. Anticipa le sole anagrafiche degli incrementi 2 e 4; nessuna importazione, report o IA.
+
+**Implementato:** persona distinta dagli accessi e appartenente alla famiglia; conti personali con un titolare, cointestati con almeno due; gruppi di persone e conti diretti; risoluzione dinamica backend dei soli personali tramite persona, cointestati solo espliciti, unione distinta. Composizione corrente su tutto lo storico, archiviazione reversibile senza perdita di associazioni. Migrazione V2 con FK composite e cardinalità differita dei titolari; V1 immutata. API protette e UI Conti/Persone/Gruppi con anteprima backend. [Decisione](decisions/0005-persons-account-groups.md), [contratto](api/CONTRACT.md).
+
+**Verificato:** build coordinata, 16 test backend e 8 frontend passati; test anagrafiche ripetuti dopo rafforzamento della concorrenza con snapshot obsoleto. Migrazione da V1 e riavvio Flyway idempotente su database sintetici isolati, inclusione dinamica, cointestati espliciti, deduplica, persistenza/modifica, archiviazione, CSRF e isolamento famiglia via HTTP e FK SQL. Prova browser e limiti in [verifica anagrafiche](verification/accounts.md).
+
+**Verifica browser completata:** 2 test passati su JAR con database effimero, incluso flusso persone → titolari → gruppo dinamico → cointestato esplicito → archiviazione → ricaricamento, con layout mobile. V2 applicata anche al solo database locale Musina; login/logout passato, nessuna nuova anagrafica locale creata. CI remota delle nuove modifiche non eseguita.
+
+**Prossimo passo:** revisionare l'anagrafica prima di autorizzare nuove attività o pubblicazione. Importazioni, report e IA restano non autorizzati da questo incarico.
+
 ## 2. Un conto MPS → importazione → movimenti → primo grafico
+
+**Incarico import successivamente autorizzato e implementato:** `BankFileImporter` condivisa e classi distinte per MPS conto XLSX, Quickard XLSX e QIF Bank italiano. Tutte le fonti confermate MPS dall'utente. Nuova V3 per originali, righe sorgenti, movimenti e provenienza; anteprima/conferma/eliminazione protette e atomiche; reupload idempotente; consultazione paginata con data selezionabile. Sovrapposizioni e mescolanza di tracciati bloccate, senza deduplicazione euristica. Sei campioni letti localmente con esito valido, nessun dato reale persistito, cartella ignorata con zero file tracciati. [Evidenze](verification/imports.md).
+
+**Frontend arricchito su richiesta:** Material UI ed ECharts integrati; il grafico mostra solo gli esiti di validazione delle righe e non completa il report mensile previsto sotto. Verificati 33 test backend, 11 frontend e 5 browser, incluse sicurezza/CSP. **Incremento 2 parzialmente completato:** classificazione manuale, mese di monitoraggio, grafico monetario e confronto avanzato restano futuri; nessun report o IA autorizzato da questo incarico. Importazione PDF da decidere; Zustand 5.1.0 confermato e integrato per le sole preferenze UI. Prossimo passo: riavvio locale con V3 e prova utente; nessun commit/push/merge.
+
+### Rifinitura frontend import e preferenze (27 novembre 2026)
+
+**Implementato:** revisione login, header/menu, anagrafiche, importazioni e movimenti con Material UI; stepper Carica/Controlla/Conferma, selezione file in italiano, checkbox esplicite, tabelle e filtri data. ECharts limitato agli esiti delle righe. Zustand persistente per sezione/conto/filtri, separato per utente e famiglia; validazione dello stato browser, fallback in memoria e controllo del conto sulle API correnti. Nessuna persistenza locale dei dati contabili.
+
+**Verificato:** 15 test frontend e 6 browser su DB effimero, build/packaging finale; 33 test backend nella build completa della stessa attività. Compresi reload, isolamento utente/famiglia, conto rimosso, storage corrotto/disabilitato, import QIF sintetico completo, layout desktop/mobile e CSP. Nessuna modifica a migrazioni, API o DB locale in questa rifinitura. Nessun commit/push/merge. **Prossimo passo:** prova utente tramite Musina Avvio Completo; matching avanzato, PDF e grafici contabili restano fuori da questo incarico.
+
+### Riepilogo mensile di conti e gruppi (27 novembre 2026)
+
+**Implementato su nuovo incarico esplicito:** click sul nome apre torta delle uscite, periodo modificabile, scelta data e frecce per mesi di calendario. Default mese piu recente presente nei movimenti confermati. Mancando ancora classificazioni, un solo settore Da classificare; entrate e variazione di cassa separate, nessuna natura economica dedotta dal segno. API read-only di conto/gruppo, aggregazioni NUMERIC complete e resolver condiviso per il perimetro, archiviati inclusi e senza duplicati. Nessun dato derivato persistito o nuova migrazione.
+
+**Verificato:** 36 test backend, 18 frontend, 6 browser. Totali oltre una pagina, anteprime escluse e mese aggiornato dopo cancellazione, gruppo dinamico/cointestati/archiviati/composizione modificata, date mancanti, autorizzazioni e filtri, cambio anno/bisestili, mesi vuoti, periodo personalizzato, SVG, mobile e CSP. [Dettagli](decisions/0008-monthly-cash-summary.md).
+
+**Rimane progettato:** categorie e split persistenti, classificazione manuale, compensazione rimborsi, natura economica, confronto avanzato trasferimenti, grafici di categorie nette negative e report completi. Il riepilogo non completa questi criteri dell'incremento 2 e non certifica copertura o saldi. Prossimo passo: prova utente dopo riavvio; nessun commit/push/merge.
+
+**Progettazione iniziale:** il flusso conto/file, anteprima, conferma atomica e movimenti e stato successivamente implementato nell'incarico sopra. La provenienza MPS e stata confermata dall'utente e i campioni XLSX/QIF letti localmente; report e IA rimangono futuri.
 
 **Punto registrato, non bloccante per il bootstrap — DATE-MIX (completamento in 6):** definire il comportamento predefinito quando un report comprende conti con tipi di data diversi. Mostrare chiaramente conti/date non disponibili, evitare fallback silenziosi o esclusioni nascoste, preservare coerenza tra filtro, grafico e drill-down. Prove: gruppo con data contabile/valuta su un conto e sola data operazione su un altro; cambiare data non altera copertura o riconciliazione.
 
@@ -72,7 +184,7 @@ Per il monitoraggio: conto da gennaio 2025 senza avvisi per mesi precedenti, lac
 **Accettazione:**
 
 - Adapter Quickard modulare, con gestione delle operazioni del mese precedente; conti wallet configurabili anche senza adapter automatico dedicato.
-- Gruppi senza annidamento, stesso conto in più gruppi, unione per ID distinta. Appartenenza applicata a tutto lo storico, senza decorrenza nei report; data di inserimento nella relazione n:n come metadato, senza filtro temporale o campo UI di decorrenza. Personale/comune/famiglia configurabili dall'utente, senza flag aggiuntivi sui movimenti.
+- Gruppi di persone e conti già anticipati nell'incarico anagrafiche: nessun annidamento, conti personali dinamici tramite persone, cointestati espliciti, unione per ID distinta. Riutilizzare il resolver backend. Composizione corrente su tutto lo storico; timestamp come metadati. Personale/comune/famiglia restano nomi dei gruppi configurabili dall'utente, senza flag aggiuntivi sui movimenti.
 - Collegamento automatico dei giroconti solo se univoco e sostenuto da riferimenti affidabili ai conti; data/importo da soli insufficienti. Casi dubbi «Da verificare» con conferma manuale, provenienza automatica visibile e correggibile; conto esterno al report separato, singolo lato/controconto ignoto espliciti.
 - Commissioni separate, anche tramite split documentato di un addebito aggregato; collegamenti mai ottenuti creando movimenti sintetici.
 

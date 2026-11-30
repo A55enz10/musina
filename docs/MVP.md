@@ -1,6 +1,6 @@
 # Fase 1: prodotto e confini
 
-Stato: bootstrap dell'incremento 1 implementato; funzioni contabili degli incrementi successivi non implementate. Le proposte tecniche e contabili residue restano riconoscibili negli altri documenti.
+Stato: bootstrap dell'incremento 1 e anagrafiche persone/conti/gruppi implementati; primo import MPS e movimenti ora implementati, report e IA non implementati. Le proposte tecniche e contabili residue restano riconoscibili negli altri documenti.
 
 ## Utenti e uso
 
@@ -14,8 +14,9 @@ Il percorso principale è: configurare un conto → caricare un estratto → con
 
 | Area | Risultato richiesto |
 | --- | --- |
-| Conti | Conti correnti, prepagate, wallet digitali; nessuna fonte futura obbligatoria |
-| Gruppi | Nomi e composizione personalizzabili; più gruppi per conto; nessun annidamento; unione dei conti senza duplicare movimenti. Appartenenza valida per tutto lo storico, senza date di decorrenza nei report; data di inserimento nella relazione gruppo–conto come metadato |
+| Persone | Anagrafiche della famiglia distinte dagli utenti di accesso; nessuna creazione automatica dall'utenza; archiviazione conservativa |
+| Conti | Personali con un titolare, cointestati con almeno due; nessuna ripartizione automatica. Conti correnti, prepagate e wallet rimangono tipologie future, senza fonte obbligatoria |
+| Gruppi | Persone incluse e conti espliciti; una persona include dinamicamente solo i suoi conti personali, cointestati solo espliciti; più gruppi per conto, nessun annidamento, conti distinti. Composizione corrente valida per tutto lo storico, archiviazione senza perdita di associazioni; timestamp solo metadati |
 | Ambiti | Personale, comune e famiglia sono gruppi dell'utente; nessuna attribuzione personale/comune sulla spesa |
 | Import | Priorità XLSX MPS e Quickard, adapter modulari; anteprima, validazione, provenienza, idempotenza, sovrapposizioni, annullamento |
 | Qualità | Mese iniziale di monitoraggio configurabile per conto; copertura temporale, periodi mancanti, anomalie, non classificati e riconciliazione dei saldi distinti e visibili |

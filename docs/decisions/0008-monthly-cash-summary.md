@@ -1,0 +1,19 @@
+# ADR 0008 - Riepilogo mensile di cassa per conto e gruppo
+
+Data: 27 novembre 2026. **Stato: implementato e verificato localmente.**
+
+Richiesta esplicita: aprendo conto o gruppo mostrare una torta dell'ultimo mese, date modificabili e frecce fra mesi. Questo incarico autorizza la prima vista grafica mensile, precedentemente fuori ambito; non autorizza classificazioni automatiche o IA, report economici completi, commit/push/merge.
+
+Sono stati chiesti criterio del mese iniziale e suddivisione della torta. In assenza di un'indicazione diversa, default operativi adottati e comunicati: mese di calendario piu recente nei dati confermati della data scelta; torta delle uscite per categoria, entrate separate. Non sono ulteriori scelte esplicitamente confermate dall'utente. Per perimetri senza dati si mostra il mese corrente Europe/Rome. Frecce di un mese di calendario, inclusi mesi vuoti; da un intervallo personalizzato si prende il mese del primo giorno e si apre il mese completo adiacente.
+
+Nella prima implementazione, mancando classificazioni, le uscite avevano un solo settore Da classificare. Su richiesta esplicita del 30 novembre 2026 la torta è stata suddivisa per tipo bancario riconoscibile (POS, SEPA, prelievi, bonifici, commissioni), mantenendo Da classificare per i casi irrisolti: [ADR 0012](0012-bank-operation-summary.md). Entrate, uscite e variazione di cassa esatte e separate, nessun saldo contabile o natura economica inferita. Classificazioni economiche, split, rimborsi per categoria, matching trasferimenti, copertura e riconciliazione restano fuori ambito.
+
+Nuovi GET di summary per account/group autenticati e confinati alla famiglia; nessuna migrazione o scrittura. Perimetro del gruppo tramite GroupAccountResolver, composizione corrente per tutto lo storico e deduplicazione degli ID conto. Transazione read-only REPEATABLE_READ per una lettura coerente fra perimetro/date/totali. Aggregazione completa SQL NUMERIC senza dipendere dalla pagina movimenti, importi API come stringhe decimali.
+
+Data iniziale contabile se disponibile, altrimenti operazione, infine valuta. La scelta risolta viene mostrata e modificabile. Nei gruppi misti nessun fallback per singolo movimento: conteggi senza data nell'intero perimetro e dettagli per conto. Le date mancanti non sono attribuibili a un periodo; nessuna esclusione silenziosa. Intervalli Dal/Al inclusivi, entrambi richiesti se espliciti e ordine validato.
+
+Frontend Material UI, torta ECharts caricata su richiesta come SVG senza tooltip HTML o style inline. ECharts usa solo pesi interi di presentazione e label tecniche fisse; importi e categorie restano testo React nella legenda. Nessuna aritmetica monetaria Number. Vista selezionata e date di questo riepilogo rimangono in memoria: riaprire il soggetto riparte dal mese iniziale, senza salvare risultati o perimetri derivati.
+
+**Verificato:** build completa con 36 test backend e 18 frontend; 6 browser su PostgreSQL effimero. Totali esatti oltre una pagina (252 movimenti nel test), duplicati sorgenti preservati, anteprime escluse, default sull'ultimo confermato, eliminazione del batch e aggiornamento del mese, gruppo dinamico senza duplicati, cointestati espliciti, archiviazione e composizione modificata su tutto lo storico, date miste senza fallback, 401/404/400 sui GET, mesi bisestili e cambio anno, periodi vuoti e personalizzati, grafico visibile desktop/mobile e CSP senza violazioni. Screenshot solo sintetici esaminati. Nessuna nuova prova con campioni reali o modifica al DB locale. CI remota non eseguita.
+
+Fonti ufficiali consultate il 27 novembre 2026: [torta ECharts e zero-sum](https://echarts.apache.org/handbook/en/how-to/chart-types/pie/basic-pie/), [rendering SVG statico](https://echarts.apache.org/handbook/en/how-to/cross-platform/server/). ECharts 6.1.0 gia fissato nel progetto, nessuna nuova dipendenza.

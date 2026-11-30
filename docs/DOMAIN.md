@@ -7,8 +7,9 @@
 | Concetto | Significato e vincoli |
 | --- | --- |
 | Famiglia, membro, accesso | Credenziali individuali, appartenenza alla famiglia, visibilità e gestione contabile condivise fra tutti i membri; solo l'amministratore gestisce gli accessi; autore delle operazioni distinto dal titolare del conto |
-| Conto | Conto corrente, prepagata o wallet; valuta esplicita; mese iniziale di monitoraggio della copertura scelto dall'utente; archiviazione senza perdita dello storico |
-| Gruppo, appartenenza | Relazione molti-a-molti con i conti, con data/istante di inserimento come metadato; nessun gruppo contiene altri gruppi; personale/comune/famiglia sono solo nomi configurabili; nessuna decorrenza temporale applicata ai report |
+| Persona | Appartiene alla famiglia; distinta dall'utente di accesso, senza credenziali né legame automatico con chi esegue le operazioni; archiviazione senza perdita delle associazioni |
+| Conto, titolarità | Conto personale con esattamente un titolare oppure cointestato con almeno due persone della stessa famiglia; valuta EUR esplicita; nessuna ripartizione automatica fra titolari; archiviazione conservativa. Tipologia bancaria e mese iniziale di monitoraggio saranno introdotti con le importazioni |
+| Gruppo, appartenenza | Relazioni esplicite con persone e conti della famiglia; includere una persona comprende dinamicamente soltanto i suoi conti personali. Cointestati solo espliciti; unione distinta per ID di conto; nessun annidamento; composizione corrente su tutto lo storico |
 | Batch, riga sorgente | Caricamento e osservazione della banca, con posizione e dati originari protetti; non equivalgono al movimento economico |
 | Movimento canonico | Evento bancario contabilizzato su un conto; importo con segno, date, descrizione e provenienza; più osservazioni possono riferirsi allo stesso movimento |
 | Copertura, osservazione saldo | Evidenza della completezza di un intervallo e saldo bancario con tipo/data/fonte; dimensioni distinte |
@@ -34,6 +35,18 @@ Le modifiche di categorie, split, regole e trasferimenti registrano autore e ist
 - Solo movimenti presenti, contabilizzati e confermati; anteprime escluse. Eliminare un'importazione elimina anche i movimenti privi di altra provenienza, mentre quelli sostenuti da altri batch restano; nessun batch annullato conservato tramite soft delete. Eventuali operazioni pendenti non entrano nei saldi contabili o report consolidati.
 
 **Confermato durante la revisione:** ogni conto ha un mese iniziale di monitoraggio della copertura, configurabile dall'utente. Le segnalazioni dei periodi mancanti partono da quel mese, senza richiedere estratti anteriori. Non è data di apertura del conto o di appartenenza al gruppo e non filtra i movimenti nei report: eventuali movimenti precedenti già importati restano consultabili. Impostare o cambiare il mese non rende completo un periodo privo di evidenza bancaria.
+
+## Persone, titolarità e perimetro — confermato il 27 novembre 2026
+
+Lo schema V2 usa `persons`, `accounts`, `account_owners`, `account_groups`, `group_persons`, `group_accounts`, con nomi plurali come nel bootstrap. Tutte le associazioni sono interne alla famiglia, garantite anche da chiavi esterne composite. Tipo di titolarità e numero dei titolari sono coerenti al commit della transazione, inclusa la sostituzione atomica dei titolari. Nessuna persona è creata a partire da un accesso.
+
+`GroupAccountResolver` restituisce gli ID distinti derivanti dall'unione dei conti espliciti e dei conti personali delle persone incluse. Un conto diventa dinamicamente incluso/escluso dal contributo della persona quando cambiano titolare o tipo; un'inclusione diretta lo mantiene indipendentemente dalla titolarità. Nessuna appartenenza derivata o movimento duplicato viene salvato. L'archiviazione non elimina relazioni, non esclude dal perimetro e non riscrive lo storico. Persone e conti archiviati restano identificabili nella UI.
+
+Cancellazione definitiva confermata dall'utente il 30 novembre 2026: un conto viene eliminato con tutto il proprio storico, originali e associazioni, conservando persone e gruppi; un gruppo viene eliminato con le sole associazioni, conservando conti e storico. Una persona non può essere eliminata finché è titolare di un conto, anche archiviato o cointestato: prima vanno eliminati i suoi conti. Le persone senza conti sono eliminabili insieme ai loro collegamenti ai gruppi. [ADR 0010](decisions/0010-directory-deletion.md).
+
+I timestamp `inserted_at` valgono sia per gruppo–persona sia per gruppo–conto e non filtrano lo storico. Le relazioni mantenute conservano l'istante; rimuovere e reinserire crea una nuova relazione esplicita. Non esistono gruppi annidati o quote automatiche fra titolari. Dettagli in [ADR 0005](decisions/0005-persons-account-groups.md).
+
+Lo schema V1 non conteneva conti: la migrazione non inventa titolari né richiede un reset. Eventuali futuri conti legacy senza titolare dovranno essere preservati per assegnazione esplicita; tale condizione non autorizza a creare nuovi conti senza titolari.
 
 ## Natura economica e formule — proposto
 
@@ -114,3 +127,14 @@ Proposto: precedenza manuale confermata (anche split) → regole esplicite ordin
 ## Questioni aperte
 
 Revisione richiesta per gestione delle date non disponibili, formule/nature e dettagli di collegamento dei rimborsi/rettifiche. Sono confermati: rimborsi degli acquisti a riduzione della categoria originaria nel periodo del rimborso senza riscrivere l'acquisto né creare reddito, rata mutuo come unica uscita per l'intero importo senza scomposizione, versamenti PAC come uscite per investimenti separate dai consumi, appartenenza ai gruppi senza decorrenza nei report e con data di inserimento come metadato, EUR esclusivo nella fase 1, scelta della data in visualizzazione e data contabile come selezione iniziale dove disponibile. Le date esatte da offrire vanno distinte per fonte e verificate semanticamente. Campioni locali ora disponibili: prima ispezione delle intestazioni eseguita, scale e identificativi bancari ancora da validare. Per la riconciliazione e la copertura vedere [IMPORTS.md](IMPORTS.md).
+
+
+## Vista mensile di cassa implementata il 27 novembre 2026
+
+Su richiesta esplicita dell'utente e disponibile il riepilogo per singolo conto o gruppo, con torta mensile, date variabili e navigazione per mesi. E una vista dei movimenti confermati, non un report economico consolidato: aggregazioni esatte EUR di entrate positive, uscite in valore assoluto e variazione netta. Non vengono dedotte nature o categorie dai segni. Non e il saldo del conto.
+
+Mancando ancora classificazioni economiche persistenti, non si applicano le formule economiche proposte sopra. Dal 30 novembre 2026 la torta distingue i tipi bancari riconoscibili (POS, addebiti SEPA, prelievi, bonifici e commissioni), lasciando Da classificare i casi non riconosciuti o ambigui; raggruppamento calcolato in sola lettura, senza attribuire natura economica o modificare i movimenti. Eventuali trasferimenti e rimborsi sono ancora flussi di cassa non interpretati. Gruppi risolti esclusivamente dal resolver condiviso, composizione corrente su tutto lo storico, archiviati inclusi e ogni movimento contato una volta. [ADR 0012](decisions/0012-bank-operation-summary.md).
+
+I default operativi adottati sono descritti in [ADR 0008](decisions/0008-monthly-cash-summary.md), senza trasformare le altre proposte del dominio in decisioni confermate. Nessuna nuova entita o relazione derivata persistita.
+
+Su richiesta del 30 novembre 2026 il tipo bancario della torta può essere confermato manualmente sul singolo movimento. La scelta persistita prevale sull'automatico, con versione per evitare sovrascritture concorrenti e ripristino automatico esplicito. Nessuna modifica a importi/date/provenienza o creazione implicita di regole; classificazioni economiche personalizzabili e split restano distinti. [ADR 0014](decisions/0014-manual-bank-operation-type.md).

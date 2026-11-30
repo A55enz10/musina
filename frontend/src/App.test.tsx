@@ -4,7 +4,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { App } from './App';
 import * as api from './api';
 
-vi.mock('./api', async original => ({ ...await original<typeof api>(), connection: vi.fn(), login: vi.fn(), logout: vi.fn() }));
+vi.mock('./api', async original => ({ ...await original<typeof api>(), connection: vi.fn(), login: vi.fn(), logout: vi.fn(),
+  listPersons: vi.fn().mockResolvedValue([]), listAccounts: vi.fn().mockResolvedValue([]), listGroups: vi.fn().mockResolvedValue([]) }));
 const connected = { message: 'ok', username: 'utente.sintetico', familyId: 'synthetic', familyName: 'Famiglia di prova', role: 'MEMBER' as const };
 
 describe('Collegamento Musina', () => {
@@ -18,7 +19,7 @@ describe('Collegamento Musina', () => {
     vi.mocked(api.connection).mockResolvedValue(connected);
     render(<App />);
     expect(await screen.findByText('Famiglia di prova')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('Collegamento al backend verificato');
+    expect(screen.getByText('Collegamento al backend verificato')).toBeVisible();
   });
 
   it('se il backend non risponde offre un retry che verifica nuovamente', async () => {

@@ -177,6 +177,19 @@ class BootstrapIntegrationTest {
         assertThat(anonymous.postJson("/api/auth/register", Map.of(), true).statusCode()).isEqualTo(401);
     }
 
+    @Test void htmlCarriesFreshStyleNonceAndKeepsScriptPolicyStrict() throws Exception {
+        Browser browser = new Browser();
+        var first = browser.get("/"); var second = browser.get("/connection");
+        var pattern = java.util.regex.Pattern.compile("<meta name=\"csp-nonce\" content=\"([^\"]+)\"");
+        var a = pattern.matcher(first.body()); var b = pattern.matcher(second.body());
+        assertThat(a.find()).isTrue(); assertThat(b.find()).isTrue();
+        assertThat(a.group(1)).isNotEqualTo(b.group(1));
+        String csp = first.headers().firstValue("content-security-policy").orElseThrow();
+        assertThat(csp).contains("style-src 'self' 'nonce-" + a.group(1) + "'", "script-src 'self'", "frame-ancestors 'none'")
+                .doesNotContain("unsafe-inline", "unsafe-eval");
+        assertThat(first.headers().firstValue("cache-control").orElse("")).contains("no-store");
+    }
+
     private Fixture fixture(String role) {
         UUID family = UUID.randomUUID();
         UUID user = UUID.randomUUID();

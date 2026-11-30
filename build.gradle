@@ -44,9 +44,40 @@ tasks.register('frontendDev', Exec) {
     commandLine npmCommand, 'run', 'dev'
 }
 
+tasks.register('localSetup', Exec) {
+    group = 'application'
+    description = 'Crea la configurazione locale soltanto se assente, senza sovrascrivere segreti.'
+    workingDir rootDir
+    commandLine 'node', 'scripts/setup-local.mjs'
+}
+
+tasks.register('dockerReady', Exec) {
+    dependsOn 'localSetup'
+    workingDir rootDir
+    commandLine 'node', 'scripts/ensure-docker.mjs'
+}
+
 tasks.register('dbUp', Exec) {
+    dependsOn 'dockerReady'
     workingDir rootDir
     commandLine 'docker', 'compose', 'up', '-d', '--wait', 'postgres'
+}
+
+tasks.register('prepareRun') {
+    group = 'application'
+    description = 'Prepara PostgreSQL e il JAR con frontend incluso, poi termina senza avviare il server.'
+    dependsOn 'dbUp', ':backend:bootJar'
+}
+
+tasks.register('start', Exec) {
+    group = 'application'
+    description = 'Prepara configurazione e PostgreSQL, compila backend/frontend e avvia Musina su una sola origine.'
+    dependsOn 'prepareRun'
+    workingDir rootDir
+    doFirst {
+        def launcher = project(':backend').tasks.named('bootRun').get().javaLauncher.get()
+        commandLine 'node', 'scripts/start.mjs', launcher.executablePath.asFile.absolutePath
+    }
 }
 
 tasks.named('wrapper') {

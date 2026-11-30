@@ -1,6 +1,6 @@
 # Architettura della fase 1
 
-Stato: solo bootstrap implementato; monolite Java 25/Spring Boot, React, PostgreSQL/Flyway e sicurezza di base provati insieme. Risultati e versioni effettive in [verifica bootstrap](verification/bootstrap.md). Le altre aree di dominio sono progettate, non implementate. [ADR 0001](decisions/0001-architecture.md) registra le scelte confermate; le opzioni future marcate come proposte rimangono tali.
+Stato: bootstrap, anagrafiche e primo import MPS implementati nel monolite Java 25/Spring Boot, React, PostgreSQL/Flyway. Risultati e versioni in [verifica bootstrap](verification/bootstrap.md) e [verifica anagrafiche](verification/accounts.md). Le altre aree sono progettate, non implementate. [ADR 0001](decisions/0001-architecture.md) e [ADR 0005](decisions/0005-persons-account-groups.md) registrano le scelte confermate; le opzioni future marcate come proposte rimangono tali.
 
 ## Struttura e distribuzione confermate
 
@@ -15,7 +15,7 @@ Bootstrap implementato: radice Gradle di coordinamento e un solo sottoprogetto J
 | Area | Responsabilità |
 | --- | --- |
 | identity | Utenti, famiglia, appartenenze, autenticazione e autorizzazioni |
-| accounts | Conti, gruppi e composizione del perimetro |
+| accounts | Persone della famiglia distinte dagli accessi, conti/titolari, gruppi di persone e conti; risoluzione dinamica centralizzata del perimetro |
 | imports | Batch, righe sorgenti, adapter, anteprime, copertura, riconciliazione e annullamento |
 | transactions | Movimenti canonici, quote e collegamenti di trasferimento |
 | categorization | Categorie, esercenti, alias, regole e precedenze |
@@ -85,3 +85,13 @@ Non si dichiara verificato l'intero stack sulla sola base di queste matrici. Per
 Migrazioni Flyway versionate e immutabili una volta applicate; niente aggiornamento automatico dello schema tramite ORM nell'uso ordinario. Configurazioni di sviluppo e uso locale del pacchetto separate senza divergere nel dominio. **Confermato:** conservare gli estratti originali nell'applicazione con accesso protetto e includerli nei backup insieme al DB e alle informazioni necessarie al ripristino; nessun file in Git o nelle richieste IA. L'archiviazione deve essere persistente e preservare i collegamenti fra batch e originali; modalità fisica da scegliere senza aggiungere infrastrutture non necessarie.
 
 **Semplificazione richiesta dall'utente:** nessun piano di disaster recovery, backup programmato, rotazione a 30 copie o obiettivo di tempo/perdita dati. Soluzione minima: esportazione manuale del database e degli originali in un percorso scelto dall'utente, con istruzioni essenziali per reimportarli quando serve. Gestione delle copie manuale; nessuna cancellazione automatica. Proteggere il percorso e mantenere coerenti DB e originali senza introdurre servizi di backup o gestione dedicata di chiavi. La verifica prevista è soltanto un controllo funzionale dell'esportazione/reimportazione su dati sintetici, non una simulazione di disastro.
+
+
+## Import e librerie frontend implementati
+
+Il package `imports` contiene il contratto BankFileImporter e gli importer MPS per tracciato, separati dal servizio transazionale che gestisce originali, anteprime, canonici e provenienza. Originali nel database, FK famiglia/conto e lock per conto. Nessun report o IA introdotto. [ADR 0006](decisions/0006-importers-originals.md).
+
+Material UI con Emotion e Apache ECharts sono integrati con versioni esatte e lockfile. Stili con nonce per risposta HTML, grafico SVG dei soli conteggi di validazione e caricamento su richiesta. La libreria per stato UI persistente rimane da scegliere. [ADR 0007](decisions/0007-frontend-libraries.md).
+
+
+Il package `it.musina.summaries` espone le letture mensili di conto/gruppo. `SummaryService` usa `GroupAccountResolver` e aggregazioni SQL NUMERIC in transazione read-only REPEATABLE_READ; metadati del perimetro, disponibilita delle date e totali condividono lo stesso snapshot. Nessun nuovo modulo Gradle, job o tabella derivata. API monetarie come stringhe; al grafico arrivano pesi interi esclusivamente di presentazione. [Contratto](api/CONTRACT.md).

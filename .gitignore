@@ -30,6 +30,7 @@
 
 # Dati bancari, backup e volumi: mai nel repository
 /private-data/
+# Tutti i campioni bancari reali forniti dall'utente, inclusi nuovi formati e sottocartelle.
 /docs/examples/
 /imports/
 /backups/
