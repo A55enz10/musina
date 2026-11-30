@@ -50,6 +50,8 @@ Lo schema V1 non conteneva conti: la migrazione non inventa titolari né richied
 
 ## Natura economica e formule — proposto
 
+**Confermato il 30 novembre 2026 e implementato ([ADR 0023](decisions/0023-category-nature-reports.md)):** natura legata alla categoria con la mappatura predefinita indicata nell'ADR, accrediti in categorie di consumo come rimborsi, formule `I`, `U`, `D` e identità di controllo qui sotto, trasferimenti esclusi in un'unica sezione da verificare. Restano proposte le distinzioni `Tᵢ`/`Tₚ`/`T?`, gli split e i collegamenti dei rimborsi.
+
 La natura è distinta dalla categoria e non introduce un'attribuzione personale/comune. Ogni quota `q` ha importo firmato `a(q)` e una natura: reddito, consumo, altra uscita, altro afflusso, trasferimento o natura da chiarire. Il rimborso collegato eredita natura e categoria della quota originaria con segno opposto. Le commissioni hanno natura consumo (spesa per servizi finanziari).
 
 Sul periodo `P`, per le quote reali dei movimenti nei conti `S`:

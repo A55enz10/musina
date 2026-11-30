@@ -18,36 +18,54 @@ public class IdentityRepository {
             JOIN families f ON f.id = m.family_id
             """;
 
-    public IdentityRepository(JdbcClient jdbc) { this.jdbc = jdbc; }
+    public IdentityRepository(JdbcClient jdbc) {
+        this.jdbc = jdbc;
+    }
 
     public Optional<MusinaPrincipal> findByUsername(String username) {
         return jdbc.sql(PRINCIPAL_QUERY + " WHERE u.username = :username")
-                .param("username", username).query(IdentityRepository::principal).optional();
+                .param("username", username)
+                .query(IdentityRepository::principal)
+                .optional();
     }
 
     public Optional<MusinaPrincipal> findById(UUID id) {
         return jdbc.sql(PRINCIPAL_QUERY + " WHERE u.id = :id")
-                .param("id", id).query(IdentityRepository::principal).optional();
+                .param("id", id)
+                .query(IdentityRepository::principal)
+                .optional();
     }
 
     public boolean hasUsers() {
-        return jdbc.sql("SELECT EXISTS(SELECT 1 FROM app_users)").query(Boolean.class).single();
+        return jdbc.sql("SELECT EXISTS(SELECT 1 FROM app_users)")
+                .query(Boolean.class)
+                .single();
     }
 
     public void lockBootstrap() {
-        jdbc.sql("SELECT pg_advisory_xact_lock(4102026)").query((rs, row) -> true).single();
+        jdbc.sql("SELECT pg_advisory_xact_lock(4102026)")
+                .query((rs, row) -> true)
+                .single();
     }
 
     public void createFamily(UUID id, String name) {
         jdbc.sql("INSERT INTO families(id, name) VALUES (:id, :name)")
-                .param("id", id).param("name", name).update();
+                .param("id", id)
+                .param("name", name)
+                .update();
     }
 
     public void createUser(UUID id, String username, String hash, UUID familyId, String role) {
         jdbc.sql("INSERT INTO app_users(id, username, password_hash) VALUES (:id, :name, :hash)")
-                .param("id", id).param("name", username).param("hash", hash).update();
+                .param("id", id)
+                .param("name", username)
+                .param("hash", hash)
+                .update();
         jdbc.sql("INSERT INTO family_memberships(user_id, family_id, role) VALUES (:id, :family, :role)")
-                .param("id", id).param("family", familyId).param("role", role).update();
+                .param("id", id)
+                .param("family", familyId)
+                .param("role", role)
+                .update();
     }
 
     public List<UserView> listUsers(UUID familyId) {
@@ -55,9 +73,12 @@ public class IdentityRepository {
                 SELECT u.id, u.username, u.enabled, m.role FROM app_users u
                 JOIN family_memberships m ON m.user_id = u.id
                 WHERE m.family_id = :family ORDER BY u.username
-                """).param("family", familyId).query((rs, row) -> new UserView(
+                """)
+                .param("family", familyId)
+                .query((rs, row) -> new UserView(
                         rs.getObject("id", UUID.class), rs.getString("username"),
-                        rs.getString("role"), rs.getBoolean("enabled"))).list();
+                        rs.getString("role"), rs.getBoolean("enabled")))
+                .list();
     }
 
     public boolean disableUser(UUID target, UUID familyId) {
@@ -72,22 +93,33 @@ public class IdentityRepository {
         return jdbc.sql("""
                 SELECT f.id, f.name FROM families f JOIN family_memberships m ON m.family_id = f.id
                 WHERE f.id = :family AND m.user_id = :user
-                """).param("family", familyId).param("user", userId)
+                """)
+                .param("family", familyId)
+                .param("user", userId)
                 .query((rs, row) -> new FamilyView(rs.getObject("id", UUID.class), rs.getString("name")))
                 .optional();
     }
 
     public void audit(UUID actor, UUID target, String action) {
         jdbc.sql("INSERT INTO identity_audit(actor_id, target_id, event_type) VALUES (:actor,:target,:action)")
-                .param("actor", actor).param("target", target).param("action", action).update();
+                .param("actor", actor)
+                .param("target", target)
+                .param("action", action)
+                .update();
     }
 
     private static MusinaPrincipal principal(ResultSet rs, int row) throws SQLException {
-        return new MusinaPrincipal(rs.getObject("id", UUID.class), rs.getString("username"),
-                rs.getString("password_hash"), rs.getObject("family_id", UUID.class),
-                rs.getString("family_name"), rs.getString("role"), rs.getBoolean("enabled"));
+        return new MusinaPrincipal(
+                rs.getObject("id", UUID.class),
+                rs.getString("username"),
+                rs.getString("password_hash"),
+                rs.getObject("family_id", UUID.class),
+                rs.getString("family_name"),
+                rs.getString("role"),
+                rs.getBoolean("enabled"));
     }
 
-    public record UserView(UUID id, String username, String role, boolean enabled) { }
-    public record FamilyView(UUID id, String name) { }
+    public record UserView(UUID id, String username, String role, boolean enabled) {}
+
+    public record FamilyView(UUID id, String name) {}
 }

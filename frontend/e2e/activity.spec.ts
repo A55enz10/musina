@@ -5,7 +5,9 @@ test('vista conto: colonna movimenti, filtri per segno e scorrimento oltre la pr
   test.setTimeout(60000);
   await page.addInitScript(() => {
     (window as unknown as { activityCsp: string[] }).activityCsp = [];
-    document.addEventListener('securitypolicyviolation', event => (window as unknown as { activityCsp: string[] }).activityCsp.push(event.violatedDirective));
+    document.addEventListener('securitypolicyviolation', (event) =>
+      (window as unknown as { activityCsp: string[] }).activityCsp.push(event.violatedDirective),
+    );
   });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/');
@@ -14,22 +16,44 @@ test('vista conto: colonna movimenti, filtri per segno e scorrimento oltre la pr
   await page.getByRole('button', { name: 'Accedi', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Nuovo conto', exact: true })).toBeVisible();
   await expect(page.locator('.brand-wordmark')).toHaveAttribute('src', '/assets/brand/musina-wordmark-gold.svg');
-  async function token() { return (await page.request.get('/api/auth/csrf')).json(); }
+  async function token() {
+    return (await page.request.get('/api/auth/csrf')).json();
+  }
   async function post(path: string, data: unknown) {
     const csrf = await token();
     const response = await page.request.post(path, { data, headers: { [csrf.headerName]: csrf.token } });
-    expect(response.status()).toBe(201); return response.json();
+    expect(response.status()).toBe(201);
+    return response.json();
   }
   const person = await post('/api/persons', { name: 'Persona storico sintetico', archived: false });
-  const account = await post('/api/accounts', { name: 'Conto storico sintetico', ownershipType: 'PERSONAL', ownerIds: [person.id], archived: false });
+  const account = await post('/api/accounts', {
+    name: 'Conto storico sintetico',
+    ownershipType: 'PERSONAL',
+    ownerIds: [person.id],
+    archived: false,
+  });
   let qif = '!Type:Bank\n';
-  for (let i = 0; i < 60; i++) qif += `D${i === 59 ? '03/01/2024' : '03/02/2025'}\nP${i < 24 || i >= 50 ? 'Movimento sintetico' : i < 40 ? 'PAG.POS ESERCENTE SINTETICO' : 'ADDEBITO SDD CREDITORE SINTETICO'}\nMDescrizione sintetica\nT${i < 24 ? '10,00' : i < 59 ? '-10,30' : '0,00'}\n^\n`;
+  for (let i = 0; i < 60; i++)
+    qif += `D${i === 59 ? '03/01/2024' : '03/02/2025'}\nP${i < 24 || i >= 50 ? 'Movimento sintetico' : i < 40 ? 'PAG.POS ESERCENTE SINTETICO' : 'ADDEBITO SDD CREDITORE SINTETICO'}\nMDescrizione sintetica\nT${i < 24 ? '10,00' : i < 59 ? '-10,30' : '0,00'}\n^\n`;
   let csrf = await token();
-  const upload = await page.request.post(`/api/accounts/${account.id}/imports`, { headers: { [csrf.headerName]: csrf.token },
-    multipart: { importerId: 'mps-qif-bank-v1', file: { name: 'storico-sintetico.qif', mimeType: 'application/octet-stream', buffer: Buffer.from(qif) } } });
-  expect(upload.status()).toBe(201); const batch = await upload.json();
+  const upload = await page.request.post(`/api/accounts/${account.id}/imports`, {
+    headers: { [csrf.headerName]: csrf.token },
+    multipart: {
+      importerId: 'mps-qif-bank-v1',
+      file: { name: 'storico-sintetico.qif', mimeType: 'application/octet-stream', buffer: Buffer.from(qif) },
+    },
+  });
+  expect(upload.status()).toBe(201);
+  const batch = await upload.json();
   csrf = await token();
-  expect((await page.request.post(`/api/imports/${batch.id}/confirm`, { headers: { [csrf.headerName]: csrf.token }, data: { version: 1, accountConfirmed: true } })).status()).toBe(200);
+  expect(
+    (
+      await page.request.post(`/api/imports/${batch.id}/confirm`, {
+        headers: { [csrf.headerName]: csrf.token },
+        data: { version: 1, accountConfirmed: true },
+      })
+    ).status(),
+  ).toBe(200);
   await page.reload();
   await page.getByRole('button', { name: 'Riepilogo Conto storico sintetico', exact: true }).click();
   const summary = page.getByRole('region', { name: 'Riepilogo Conto storico sintetico', exact: true });
@@ -44,11 +68,19 @@ test('vista conto: colonna movimenti, filtri per segno e scorrimento oltre la pr
   await expect(summary.getByText('-360,50 €', { exact: true })).toHaveClass('cash-negative');
   await expect(summary.getByText('-120,50 €', { exact: true })).toHaveClass('cash-negative');
   const chart = summary.getByRole('group', { name: 'Ripartizione delle uscite del periodo', exact: true });
-  expect((await chart.boundingBox())!.height).toBeGreaterThan(400);
-  const summaryBox = await summary.boundingBox(), activityBox = await activity.boundingBox();
+  expect((await chart.boundingBox())!.height).toBeGreaterThan(150);
+  await expect(summary.getByRole('button', { name: /^Settore / })).not.toHaveCount(0);
+  const summaryBox = await summary.boundingBox(),
+    activityBox = await activity.boundingBox();
   expect(activityBox!.x).toBeGreaterThanOrEqual(summaryBox!.x + summaryBox!.width);
-  expect(await scroll.evaluate(node => node.scrollHeight > node.clientHeight && getComputedStyle(node).overflowY === 'auto')).toBe(true);
-  await scroll.evaluate(node => { node.scrollTop = node.scrollHeight; });
+  expect(
+    await scroll.evaluate(
+      (node) => node.scrollHeight > node.clientHeight && getComputedStyle(node).overflowY === 'auto',
+    ),
+  ).toBe(true);
+  await scroll.evaluate((node) => {
+    node.scrollTop = node.scrollHeight;
+  });
   await expect(activity.getByText('59 di 59 movimenti', { exact: true })).toBeVisible();
   await expect(scroll.getByRole('listitem')).toHaveCount(59);
   await expect(scroll.getByText('+0,00 EUR', { exact: true })).toHaveCount(0);
@@ -59,7 +91,7 @@ test('vista conto: colonna movimenti, filtri per segno e scorrimento oltre la pr
   await activity.getByLabel('Tipo di movimento').selectOption('OUTGOING');
   await expect(scroll.getByRole('listitem')).toHaveCount(35);
   await expect(scroll.getByText('-10,30 EUR', { exact: true })).toHaveCount(35);
-  await expect(scroll.getByText('Non disponibile', { exact: true })).toHaveCount(35);
+  await expect(scroll.getByText('Non disponibile', { exact: true })).toHaveCount(0);
   await expect(scroll.getByText('Operazione', { exact: true })).toHaveCount(35);
   await expect(scroll.getByRole('button', { name: 'Modifica tipo', exact: true })).toHaveCount(0);
   await scroll.getByRole('button', { name: 'Classifica', exact: true }).first().click();
@@ -90,7 +122,8 @@ test('vista conto: colonna movimenti, filtri per segno e scorrimento oltre la pr
   await page.screenshot({ path: '../.tools/account-activity-desktop.png', fullPage: true, animations: 'disabled' });
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  const mobileSummary = await summary.boundingBox(), mobileActivity = await activity.boundingBox();
+  const mobileSummary = await summary.boundingBox(),
+    mobileActivity = await activity.boundingBox();
   expect(mobileActivity!.y).toBeGreaterThan(mobileSummary!.y + mobileSummary!.height);
   await activity.scrollIntoViewIfNeeded();
   await page.screenshot({ path: '../.tools/account-activity-mobile.png', fullPage: true, animations: 'disabled' });

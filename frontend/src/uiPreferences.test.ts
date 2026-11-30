@@ -35,9 +35,21 @@ it('scarta JSON corrotto, versioni sconosciute, azioni e date impossibili', () =
   expect(createUiPreferences('f', 'u').getState().section).toBe('accounts');
   localStorage.setItem(name, JSON.stringify({ version: 999, state: { section: 'groups' } }));
   expect(createUiPreferences('f', 'u').getState().section).toBe('accounts');
-  localStorage.setItem(name, JSON.stringify({ version: 1, state: { section: 'unknown', accountId: '../foreign', setSection: 'bad', filters: {
-    invalid: { kind: 'VALUE', from: '2026-02-30', to: '' }, valid: { kind: 'BOOKING', from: '', to: '' },
-  } } }));
+  localStorage.setItem(
+    name,
+    JSON.stringify({
+      version: 1,
+      state: {
+        section: 'unknown',
+        accountId: '../foreign',
+        setSection: 'bad',
+        filters: {
+          invalid: { kind: 'VALUE', from: '2026-02-30', to: '' },
+          valid: { kind: 'BOOKING', from: '', to: '' },
+        },
+      },
+    }),
+  );
   const restored = createUiPreferences('f', 'u');
   expect(restored.getState().accountId).toBe('');
   expect(Object.keys(restored.getState().filters)).toEqual(['valid']);
@@ -45,11 +57,18 @@ it('scarta JSON corrotto, versioni sconosciute, azioni e date impossibili', () =
   expect(restored.getState().section).toBe('persons');
 });
 it('continua in memoria quando il browser impedisce accesso allo storage', () => {
-  const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('disabled'); });
-  const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('quota'); });
+  const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    throw new Error('disabled');
+  });
+  const set = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('quota');
+  });
   try {
     const store = createUiPreferences('f', 'u');
     store.getState().setSection('imports');
     expect(store.getState().section).toBe('imports');
-  } finally { get.mockRestore(); set.mockRestore(); }
+  } finally {
+    get.mockRestore();
+    set.mockRestore();
+  }
 });

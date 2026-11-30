@@ -9,9 +9,11 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
-    "check": "tsc --noEmit && vitest run",
+    "check": "tsc --noEmit && prettier --check . && oxlint src e2e && vitest run",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "format": "prettier --write .",
+    "lint": "oxlint src e2e"
   },
   "dependencies": {
     "@emotion/cache": "11.14.0",
@@ -32,6 +34,8 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
     "jsdom": "26.1.0",
+    "oxlint": "1.94.0",
+    "prettier": "3.10.1",
     "typescript": "7.0.2",
     "vite": "8.4.0",
     "vitest": "5.1.2"

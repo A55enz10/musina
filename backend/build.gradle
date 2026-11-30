@@ -1,6 +1,7 @@
 plugins {
     id 'java'
     id 'org.springframework.boot' version '4.2.0'
+    id 'com.diffplug.spotless' version '8.12.0'
 }
 
 group = 'it.musina'
@@ -51,6 +52,16 @@ tasks.named('test') {
     testLogging { events 'passed', 'skipped', 'failed' }
 }
 tasks.named('bootJar') { archiveFileName = 'musina.jar' }
+
+// Formattazione Java uniforme; `check` fallisce se il codice non è formattato (correggere con spotlessApply).
+spotless {
+    java {
+        target 'src/**/*.java'
+        palantirJavaFormat('2.103.0')
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}
 
 tasks.register('verifyImportSamples', JavaExec) {
     dependsOn 'testClasses'

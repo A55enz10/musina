@@ -27,6 +27,8 @@
 *.key
 *.p12
 *.pfx
+# Statusline personale di Claude Code
+/.claude/statusline-command.sh
 
 # Dati bancari, backup e volumi: mai nel repository
 /private-data/

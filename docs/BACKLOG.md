@@ -1,5 +1,17 @@
 # Backlog per incrementi utilizzabili
 
+## Report e natura delle categorie — 30 novembre 2026
+
+**Completato:** CATEGORY-NATURE (natura sulla categoria) e prima parte dell'incremento 6: riepilogo con formule confermate, consumi per categoria, andamento mensile, drill-down. **Restano dell'incremento 6:** collegamento dei trasferimenti (incremento 4) e distinzione Tᵢ/Tₚ/T?, split, rimborsi collegati all'acquisto, grafici per categorie nette negative (NEGATIVE-CHARTS), confronto anno su anno. [Decisione](decisions/0023-category-nature-reports.md).
+
+## Pulizia strutturale — 30 novembre 2026
+
+**Completato:** passi 1–5 del refactoring (formattazione, correzioni piccole, divisione dei servizi, classificazione salvata, riordino documentazione), ricalcolo esplicito, Oxlint. **Restano:** 19 avvisi Oxlint sugli effect; package `categorization` separato dietro un'interfaccia per le righe sorgenti; ESLint quando typescript-eslint supporterà TypeScript 7. [Cronologia](HISTORY.md).
+
+## Categorie di sistema e regole a parole chiave di famiglia — 30 novembre 2026
+
+**Completato:** 9 categorie di sistema a DB non rimovibili; classificazione salvata sul movimento (V12) con filtri/paginazione/torta in SQL; ricalcolo dello storico all'avvio; regole a parole chiave applicate a tutta la famiglia e su ogni tipo bancario; gestione regole nel dizionario. **Verificato:** build completa, 73 backend, 29 frontend, 9 browser su DB effimeri. **Prossimo passo:** riavvio con V12 e prova utente. **Restano:** dividere `ImportService` (passo 3), comando esplicito «Ricalcola classificazione», ESLint, pulizia documentazione (passo 5). Passo 2 completato: helper `mutate` unico in `api.ts`, JSON degli errori di sicurezza serializzato con escape, ramo parole chiave inutilizzato rimosso da `similarRows`; `categoriesRequired` resta facoltativo per scelta dell'utente (ADR 0017). [Decisione](decisions/0022-system-categories-keyword-rules.md).
+
 ## Ricerca tramite parole scelte dall'utente — 30 novembre 2026
 
 **Completato:** Parole chiave facoltative, conteggio dinamico e stesso criterio per il salvataggio multiplo; Salva singolo senza effetto sulle altre voci. V11 conserva le regole per famiglia; riconoscimento futuro con priorità alla maggiore specificità e nessuna scelta arbitraria in caso di conflitto. Politica causali/POS/bonifici e manuali protetti. **Verificato:** quattro test mirati unitari/PostgreSQL/HTTP e un browser, compilazione/JAR, screenshot sintetico, CSP e 320 px. DB locale invariato; nessuna suite completa. **Prossimo passo:** riavvio per V11 e prova utente. Gestione dedicata delle regole resta successiva. [Decisione](decisions/0021-manual-keywords.md).

@@ -1,5 +1,31 @@
 # Contratto API
 
+## Natura delle categorie e report — V13, 30 novembre 2026
+
+[Decisione](../decisions/0023-category-nature-reports.md).
+
+- `GET /api/merchant-categories`: ogni voce aggiunge `nature` (`INCOME`, `CONSUMPTION`, `OTHER_OUTFLOW`, `OTHER_INFLOW`, `TRANSFER`, `UNCLEAR`); nuove chiavi di sistema `INVESTMENT` e `OTHER_INCOME`.
+- `PUT /api/merchant-categories/{id}/nature` `{nature}`: 200 con la categoria aggiornata; 400 valore non ammesso, 404 categoria di altra famiglia, 403 senza CSRF.
+- `GET /api/reports/{accounts|groups}/{id}?dateKind&from&to`: `{from,to,dateKind,availableDateKinds,accounts,movementCount,missingDate,income,earnings,otherIncome,expenses,consumption,otherOutflow,difference,cashIn,cashOut,cashNet,transfers,unclear,balanced,incomeLines,consumptionLines,otherOutflowLines,previousFrom,previousTo,previousConsumption,trend}`. Importi stringhe decimali; `transfers`/`unclear` `{inflow,outflow,net,count}`; righe `{categoryId,label,nature,amount,previous,weight,count}` orientate come la sezione (spese positive, rimborso netto negativo); `trend` dodici `{month,income,expenses,difference,movements}`. Senza periodo: ultimo mese con dati sulla data scelta. 401 anonimo, 404 conto/gruppo di altra famiglia, 400 intervallo non valido.
+- Report: aggiunti `expenseLines` (consumi e altre uscite insieme, pesi sul totale delle uscite), `previousIncome`, `previousExpenses`; `incomeLines` ha pesi sul totale delle entrate.
+- `summary` (vista conto/gruppo): `incoming`, `outgoing`, `merchantCategorySlices` e il nuovo `incomingCategorySlices` escludono i movimenti con natura trasferimento; nuovo `transfers {inflow,outflow,net,count}`; `net` resta la variazione di cassa reale (comprende i trasferimenti). Nei gruppi i giroconti fra conti inclusi si compensano in `transfers.net`.
+- `GET /api/reports/{accounts|groups}/{id}/movements?dateKind&from&to&nature&categoryId&uncategorized&page&size`: drill-down paginato `{items:[{id,accountId,accountName,date,description,amount,currency,categoryId,categoryName,nature}],total,page,size}`, stessi filtri e partizioni dei totali; 404 categoria di altra famiglia, 400 categoria insieme a `uncategorized`.
+
+## Categorie di sistema e regole a parole chiave — V12, 30 novembre 2026
+
+Prevale sulle sezioni precedenti dove in conflitto. [Decisione](../decisions/0022-system-categories-keyword-rules.md).
+
+- `GET /api/merchant-categories`: ogni voce aggiunge `systemKey` (nullo per le categorie dell'utente; `SEPA`, `WITHDRAWAL`, `FEES`, `INTERNAL_TRANSFER`, `TOP_UP`, `TAX`, `INSTALLMENT`, `SALARY`, `OTHER` per quelle di sistema). `DELETE /api/merchant-categories/{id}` su una categoria di sistema: 409, nessuna modifica.
+- `GET /api/accounts/{id}/activity`: rimosso `baseCategory` dagli item e dai parametri. `merchantCategoryId`/`merchantCategoryName` sono valorizzati anche per le categorie di sistema; `categoryAutomatic` vero per le assegnazioni automatiche. `merchantCategoryId=<id>` filtra anche le categorie di sistema; `uncategorized=true` restituisce solo i movimenti senza categoria. Filtri e paginazione applicati in SQL prima della pagina.
+- `summary.merchantCategorySlices`: `{categoryId,label,amount,weight}`; `categoryId` nullo solo per Da categorizzare. Rimossi `operationType` e `baseCategory`.
+- `GET /api/imports/{id}/categories[/resolve]`: le righe non da specializzare hanno la categoria di sistema con il suo id (`automatic: true`).
+- `PUT .../movements/{movementId}/merchant-category` e `PUT /api/imports/{id}/rows/{position}/category` accettano `keywords` facoltativo (max 160 caratteri, 1–12 parole). Compilato: richiede `categoryId`, le parole devono comparire tutte nella voce (409 altrimenti); salva la regola della famiglia e riclassifica subito le voci non manuali di tutti i conti e delle anteprime aperte.
+- `GET .../similar?keywords=…` (movimento o riga): con parole chiave il conteggio riguarda tutta la famiglia (movimenti e righe di anteprima non manuali, voce corrente inclusa); senza, resta l'esercente simile nel conto o nell'anteprima. I `POST .../similar` con `keywords` verificano lo stesso conteggio (`expectedCount`) e si comportano come il salvataggio con parole chiave.
+- `GET /api/merchant-keyword-rules`: `[{keywords,categoryId,categoryName,updatedAt}]` della famiglia, parole normalizzate e ordinate.
+- `PUT /api/merchant-keyword-rules` `{keywords,categoryId}`: crea o cambia la regola e riclassifica; 200 con la regola, 400 parole non valide, 404 categoria non della famiglia o rimossa.
+- `DELETE /api/merchant-keyword-rules?keywords=…`: 204, le voci automatiche tornano al riconoscimento; 404 se la regola non esiste nella famiglia.
+- Tutte le scritture richiedono sessione e CSRF (401/403); dati di altre famiglie: 404.
+
 ## Parole chiave manuali — V11, 30 novembre 2026
 
 I due GET delle occorrenze simili accettano `keywords` facoltativo; i due POST di salvataggio multiplo lo accettano nel JSON insieme a version/categoryId/expectedCount. Assente o vuoto mantiene il confronto automatico. Compilato cerca tutte le parole intere nella descrizione originale, indipendentemente dall'ordine, normalizzando maiuscole/accenti/punteggiatura. Massimo 160 caratteri e 12 parole distinte; input di sola punteggiatura o eccessivo: 400. Nessuna semantica regex o SQL. Se la voce corrente non corrisponde, GET restituisce count zero e il POST non procede con un conteggio positivo.

@@ -8,11 +8,11 @@ Valgono per persone, Codex e Claude Code. Leggere prima README, docs/STATUS.md, 
 
 ## Ambito e metodo
 
-- Bootstrap accettato al commit `4acc94d`; persone/conti/gruppi e UI implementati localmente. Nuovo incarico esplicito: implementare il primo flusso di importazione con una classe per tracciato/versione e interfaccia condivisa. L'utente conferma che tutti i campioni attuali provengono da MPS. Sono autorizzati analisi locale protetta, nuove migrazioni, API/UI di anteprima, conferma atomica e consultazione movimenti; campioni reali mai persistiti dal lavoro di verifica. Nessun report o IA, reset del DB, commit, push o merge senza nuovo ordine esplicito.
+- Bootstrap accettato al commit `4acc94d`. L'incarico corrente è quello indicato dall'utente nella sessione; stato e limiti in docs/STATUS.md. Nessun report o IA, reset del DB, commit, push o merge senza nuovo ordine esplicito. Campioni reali mai persistiti dal lavoro di verifica.
 - Per ordine dell'utente lavorare sul branch `dev`, con incarichi circoscritti e criteri di accettazione; integrare su `master` alle milestone, con autorizzazione esplicita a commit/push/merge. Ispezionare stato Git, istruzioni e diff prima di modificare. Preservare lavoro preesistente, file locali e modifiche altrui. Non ripulire o ripristinare file estranei all'incarico.
 - Nessuna modifica concorrente nella stessa working tree, inclusi processi di formattazione o generazione. Con più agenti usare working tree isolate e assegnazioni esplicite; non avviare deleghe non richieste.
 - Nessun commit, push o merge senza autorizzazione esplicita. Non trattare l'autorizzazione a implementare come autorizzazione Git.
-- A fine attività aggiornare docs/BACKLOG.md e docs/STATUS.md con risultati, verifiche realmente eseguite, limiti e prossimo passo. Aggiornare le decisioni se cambia una scelta significativa.
+- A fine attività: riscrivere docs/STATUS.md come stato corrente breve (non come diario), aggiungere in testa a docs/HISTORY.md la voce dell'attività con verifiche realmente eseguite, limiti e prossimo passo, aggiornare docs/BACKLOG.md. Nuove ADR solo per scelte strutturali o di dominio; le rifiniture di interfaccia restano in HISTORY.
 - Distinguere sempre **progettato**, **implementato** e **verificato**. Un requisito scritto o una compatibilità dichiarata da un produttore non costituiscono una prova eseguita sul progetto.
 - Usare l'italiano per documentazione e UI; identificatori tecnici coerenti. Non inventare formati bancari, colonne, esempi presentati come reali o risultati di test.
 

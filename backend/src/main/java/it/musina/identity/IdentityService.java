@@ -36,7 +36,8 @@ public class IdentityService {
     }
 
     @Transactional
-    public IdentityRepository.UserView createUser(MusinaPrincipal actor, String username, String password, String role) {
+    public IdentityRepository.UserView createUser(
+            MusinaPrincipal actor, String username, String password, String role) {
         if (!role.equals("MEMBER") && !role.equals("ADMIN")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Ruolo non valido");
         }
@@ -73,7 +74,8 @@ public class IdentityService {
 
     private static void validatePassword(String password) {
         if (password == null || password.length() < 12 || password.length() > 128) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La password deve contenere da 12 a 128 caratteri");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "La password deve contenere da 12 a 128 caratteri");
         }
     }
 }

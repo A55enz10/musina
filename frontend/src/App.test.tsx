@@ -4,9 +4,22 @@ import { describe, it, expect, vi } from 'vitest';
 import { App } from './App';
 import * as api from './api';
 
-vi.mock('./api', async original => ({ ...await original<typeof api>(), connection: vi.fn(), login: vi.fn(), logout: vi.fn(),
-  listPersons: vi.fn().mockResolvedValue([]), listAccounts: vi.fn().mockResolvedValue([]), listGroups: vi.fn().mockResolvedValue([]) }));
-const connected = { message: 'ok', username: 'utente.sintetico', familyId: 'synthetic', familyName: 'Famiglia di prova', role: 'MEMBER' as const };
+vi.mock('./api', async (original) => ({
+  ...(await original<typeof api>()),
+  connection: vi.fn(),
+  login: vi.fn(),
+  logout: vi.fn(),
+  listPersons: vi.fn().mockResolvedValue([]),
+  listAccounts: vi.fn().mockResolvedValue([]),
+  listGroups: vi.fn().mockResolvedValue([]),
+}));
+const connected = {
+  message: 'ok',
+  username: 'utente.sintetico',
+  familyId: 'synthetic',
+  familyName: 'Famiglia di prova',
+  role: 'MEMBER' as const,
+};
 
 describe('Collegamento Musina', () => {
   it('mostra il caricamento senza inventare uno stato connesso', () => {

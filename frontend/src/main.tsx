@@ -9,4 +9,12 @@ import './style.css';
 
 const nonce = document.querySelector<HTMLMetaElement>('meta[name="csp-nonce"]')?.content;
 const cache = createCache({ key: 'musina', nonce, prepend: true });
-createRoot(document.getElementById('root')!).render(<StrictMode><CacheProvider value={cache}><ThemeProvider theme={theme}><App /></ThemeProvider></CacheProvider></StrictMode>);
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <CacheProvider value={cache}>
+      <ThemeProvider theme={theme}>
+        <App />
+      </ThemeProvider>
+    </CacheProvider>
+  </StrictMode>,
+);

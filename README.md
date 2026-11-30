@@ -126,7 +126,7 @@ L'avvio predefinito è sul solo PC. L'accesso LAN previsto sarà rifinito nell'i
 
 ## Documentazione
 
-- [Stato attuale e limiti](docs/STATUS.md), [backlog](docs/BACKLOG.md), [incarico bootstrap](docs/BOOTSTRAP_TASK.md).
+- [Stato attuale e limiti](docs/STATUS.md), [cronologia delle attività](docs/HISTORY.md), [backlog](docs/BACKLOG.md), [indice delle decisioni](docs/decisions/README.md), [incarico bootstrap](docs/BOOTSTRAP_TASK.md).
 - [MVP](docs/MVP.md), [dominio e formule](docs/DOMAIN.md), [architettura](docs/ARCHITECTURE.md), [importazioni](docs/IMPORTS.md).
 - Decisioni: [architettura](docs/decisions/0001-architecture.md), [provenienza](docs/decisions/0002-import-provenance.md), [report](docs/decisions/0003-report-conventions.md), [Qwen locale](docs/decisions/0004-local-qwen.md).
 - [Istruzioni di lavoro](AGENTS.md); CLAUDE.md rimanda alla stessa fonte.

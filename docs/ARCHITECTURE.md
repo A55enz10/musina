@@ -10,6 +10,19 @@ Un repository e un progetto IntelliJ, con `backend/` Java/Spring Boot e `fronten
 
 Bootstrap implementato: radice Gradle di coordinamento e un solo sottoprogetto Java `backend`; `frontend` come progetto npm/Vite coordinato da task Gradle. `build` esegue typecheck, test e pacchettizzazione; `bootJar` dipende dalla build React e ne copia l'output nelle risorse generate, senza file compilati in `src/` o in Git. Wrapper e lockfile Java/npm fissano le dipendenze; comandi Windows e Linux/CI nel README. Nessun sottoprogetto per ciascun package.
 
+## Package implementati — 30 novembre 2026
+
+| Package | Contenuto |
+| --- | --- |
+| `identity` | Sessione, CSRF, utenti, ruoli e limiti di accesso |
+| `accounts` | Persone, conti, gruppi e resolver del perimetro |
+| `imports` | Importer per tracciato, `ImportService` (upload, conferma, originali, cancellazione), `ImportBatchReader`, `PreviewCategorizationService`, `FamilyGuard` (lock e controlli di famiglia) |
+| `imports` (classificazione) | `BankCategoryPolicy`, `MerchantResolver`, regole e dizionario, `ClassificationService` e ricalcolo all'avvio |
+| `movements` | `MovementQueryService` (attività e movimenti in SQL) e `MovementCategorizationService` (tipo e categoria), con `MovementController` sugli stessi URL |
+| `summaries` | Riepiloghi mensili aggregati in SQL sulla classificazione salvata |
+
+La classificazione resta in `imports` per ora: anteprime e classificazione dipendono l'una dall'altra (righe sorgenti, importer), e spostarla in un package `categorization` creerebbe un ciclo fra package. Separarla richiede prima un'interfaccia applicativa per le righe sorgenti. `movements` dipende da `imports`, non viceversa.
+
 ## Confini proposti dei package
 
 | Area | Responsabilità |

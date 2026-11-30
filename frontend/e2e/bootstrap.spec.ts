@@ -15,7 +15,7 @@ test('login, collegamento reale, logout e rotta SPA dal pacchetto completo', asy
   await page.getByRole('button', { name: 'Verifica collegamento' }).click();
   await expect(page.getByRole('banner').getByRole('status')).toHaveText('Collegamento al backend verificato');
   const cookies = await context.cookies();
-  expect(cookies.find(cookie => cookie.name === 'JSESSIONID')?.httpOnly).toBe(true);
+  expect(cookies.find((cookie) => cookie.name === 'JSESSIONID')?.httpOnly).toBe(true);
   const missing = await page.request.get('/api/not-an-endpoint');
   expect(missing.status()).toBe(404);
   expect(missing.headers()['content-type']).not.toContain('text/html');
